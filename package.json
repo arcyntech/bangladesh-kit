@@ -20,7 +20,7 @@
     "packages/bangladesh-mcp"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "scripts": {
     "test": "npm test --workspaces --if-present",
