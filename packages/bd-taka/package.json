@@ -1,0 +1,63 @@
+{
+  "name": "bd-taka",
+  "version": "0.1.0",
+  "description": "Bangladeshi Taka (BDT) toolkit: ৳ formatting with lakh/crore grouping, Bangla digits, parsing, amount in words (English & Bangla) and compact Lakh/Crore. Zero dependencies.",
+  "keywords": [
+    "bangladesh",
+    "taka",
+    "bdt",
+    "currency",
+    "money",
+    "lakh",
+    "crore",
+    "bangla",
+    "bengali",
+    "number-to-words",
+    "amount-in-words",
+    "i18n"
+  ],
+  "license": "MIT",
+  "author": "Arcyn Tech <contact@arcyntech.com>",
+  "homepage": "https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bd-taka#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arcyntech/bangladesh-kit.git",
+    "directory": "packages/bd-taka"
+  },
+  "bugs": {
+    "url": "https://github.com/arcyntech/bangladesh-kit/issues"
+  },
+  "main": "./index.cjs",
+  "module": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./index.d.mts",
+        "default": "./index.mjs"
+      },
+      "require": {
+        "types": "./index.d.cts",
+        "default": "./index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.cjs",
+    "index.mjs",
+    "index.d.ts",
+    "index.d.cts",
+    "index.d.mts"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/taka.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

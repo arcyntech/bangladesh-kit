@@ -1,0 +1,141 @@
+import { formatTaka, takaInWords, compact, parseTaka } from 'bd-taka';
+import { parse as parsePhone, format as formatPhone } from 'bd-phone';
+import { divisions, districts, findDistrict, findDivision, search } from 'bd-geo';
+
+/** Accept a number or a Taka string ("৳১২,৩৪৫", "Tk 1,000"). */
+function toAmount(value) {
+  const n = typeof value === 'number' ? value : parseTaka(String(value));
+  if (!Number.isFinite(n)) throw new Error(`Not a valid amount: ${JSON.stringify(value)}`);
+  return n;
+}
+
+const amountSchema = {
+  type: ['number', 'string'],
+  description: 'Amount in Taka. A number, or a string such as "৳১২,৩৪৫" or "Tk 1,000".',
+};
+
+/** Tool definitions (JSON Schema) and pure handlers that return plain JSON-able objects. */
+export const tools = [
+  {
+    name: 'taka_format',
+    description:
+      'Format an amount as Bangladeshi Taka with South-Asian lakh/crore grouping (৳12,34,567.50), optionally with Bangla digits, plus a compact form (12.35 Lakh).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        amount: amountSchema,
+        decimals: { type: 'integer', minimum: 0, maximum: 20, description: 'Fraction digits (default 2).' },
+        bangla: { type: 'boolean', description: 'Use Bangla digits (০-৯).' },
+        symbol: { type: ['boolean', 'string'], description: 'true (default) for ৳, false for none, or a custom prefix like "Tk ".' },
+      },
+      required: ['amount'],
+      additionalProperties: false,
+    },
+    handler: ({ amount, decimals, bangla, symbol }) => {
+      const n = toAmount(amount);
+      return {
+        amount: n,
+        formatted: formatTaka(n, { decimals, bangla, symbol }),
+        compact: compact(n, { lang: bangla ? 'bn' : 'en' }),
+      };
+    },
+  },
+  {
+    name: 'taka_in_words',
+    description:
+      'Spell a Taka amount in words (English or Bangla) using lakh/crore, with paisa — e.g. for cheques, invoices and receipts.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        amount: amountSchema,
+        lang: { type: 'string', enum: ['en', 'bn'], description: 'Language (default "en").' },
+        only: { type: 'boolean', description: 'Append "Only" / "মাত্র".' },
+      },
+      required: ['amount'],
+      additionalProperties: false,
+    },
+    handler: ({ amount, lang = 'en', only }) => {
+      const n = toAmount(amount);
+      return { amount: n, lang, words: takaInWords(n, { lang, only }) };
+    },
+  },
+  {
+    name: 'phone_validate',
+    description:
+      'Normalize and validate a Bangladeshi mobile number (+880 / 880 / 01… / Bangla digits) and detect the operator by prefix. Note: numbers can be ported between operators, so the operator is the prefix owner.',
+    inputSchema: {
+      type: 'object',
+      properties: { phone: { type: 'string', description: 'Phone number in any common format.' } },
+      required: ['phone'],
+      additionalProperties: false,
+    },
+    handler: ({ phone }) => {
+      const r = parsePhone(phone);
+      return {
+        input: r.input,
+        normalized: r.normalized,
+        valid: r.valid,
+        operator: r.operator,
+        e164: r.e164,
+        pretty: r.valid ? formatPhone(r.normalized) : null,
+      };
+    },
+  },
+  {
+    name: 'geo_lookup',
+    description:
+      'Look up a Bangladeshi district or division by English or Bangla name, old spelling (Chittagong, Comilla, Jessore, Bogra…) or a close typo. Returns the best match with its division, plus other search hits.',
+    inputSchema: {
+      type: 'object',
+      properties: { query: { type: 'string', description: 'Name to look up, e.g. "Comilla" or "কুমিল্লা".' } },
+      required: ['query'],
+      additionalProperties: false,
+    },
+    handler: ({ query }) => {
+      const district = findDistrict(query);
+      const division = findDivision(query);
+      const hits = search(query, { limit: 10 }).map((h) => ({ type: h.type, id: h.item.id, name: h.item.name, bn: h.item.bn }));
+      const withDivision = (d) => d && { ...d, division: divisions().find((v) => v.id === d.divisionId) };
+      return {
+        query,
+        found: Boolean(district || division),
+        district: withDivision(district) || null,
+        division: division ? { ...division, districts: districts(division.id).map((d) => d.name) } : null,
+        matches: hits,
+      };
+    },
+  },
+  {
+    name: 'geo_list_districts',
+    description:
+      'List Bangladeshi districts (all 64, or those in one division) with English and Bangla names. Without a division it also lists the 8 divisions.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        division: { type: 'string', description: 'Optional division id or name (English or Bangla), e.g. "sylhet" or "চট্টগ্রাম".' },
+      },
+      additionalProperties: false,
+    },
+    handler: ({ division } = {}) => {
+      const list = districts(division);
+      const out = { count: list.length, districts: list.map(({ id, name, bn, divisionId }) => ({ id, name, bn, divisionId })) };
+      if (!division) out.divisions = divisions().map(({ id, name, bn }) => ({ id, name, bn }));
+      else out.division = findDivision(division);
+      return out;
+    },
+  },
+];
+
+/** Run a tool by name; returns an MCP CallToolResult. */
+export function callTool(name, args = {}) {
+  const tool = tools.find((t) => t.name === name);
+  if (!tool) {
+    return { isError: true, content: [{ type: 'text', text: `Unknown tool: ${name}` }] };
+  }
+  try {
+    const result = tool.handler(args || {});
+    return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }], structuredContent: result };
+  } catch (err) {
+    return { isError: true, content: [{ type: 'text', text: `Error: ${err && err.message ? err.message : String(err)}` }] };
+  }
+}

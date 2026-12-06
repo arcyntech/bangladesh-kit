@@ -1,0 +1,62 @@
+{
+  "name": "bangladesh-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Bangladesh: Taka formatting and amount-in-words (English & Bangla), mobile number validation with operator detection, and district/division lookup — for Claude and any MCP client.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "claude",
+    "ai",
+    "llm",
+    "bangladesh",
+    "taka",
+    "bdt",
+    "bangla",
+    "phone",
+    "districts"
+  ],
+  "license": "MIT",
+  "author": "Arcyn Tech <contact@arcyntech.com>",
+  "homepage": "https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bangladesh-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arcyntech/bangladesh-kit.git",
+    "directory": "packages/bangladesh-mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/arcyntech/bangladesh-kit/issues"
+  },
+  "type": "module",
+  "bin": {
+    "bangladesh-mcp": "bin/bangladesh-mcp.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./src/server.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "bin",
+    "src",
+    "index.d.ts"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/mcp.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "bd-geo": "^0.1.0",
+    "bd-phone": "^0.1.0",
+    "bd-taka": "^0.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

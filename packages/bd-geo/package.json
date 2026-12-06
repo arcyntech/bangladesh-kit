@@ -1,0 +1,62 @@
+{
+  "name": "bd-geo",
+  "version": "0.1.0",
+  "description": "Bangladesh divisions and all 64 districts with English and Bangla names, division mapping, fuzzy lookup and search. Zero dependencies.",
+  "keywords": [
+    "bangladesh",
+    "geo",
+    "districts",
+    "divisions",
+    "zila",
+    "bangla",
+    "bengali",
+    "address",
+    "location",
+    "bd"
+  ],
+  "license": "MIT",
+  "author": "Arcyn Tech <contact@arcyntech.com>",
+  "homepage": "https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bd-geo#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arcyntech/bangladesh-kit.git",
+    "directory": "packages/bd-geo"
+  },
+  "bugs": {
+    "url": "https://github.com/arcyntech/bangladesh-kit/issues"
+  },
+  "main": "./index.cjs",
+  "module": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./index.d.mts",
+        "default": "./index.mjs"
+      },
+      "require": {
+        "types": "./index.d.cts",
+        "default": "./index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.cjs",
+    "data.cjs",
+    "index.mjs",
+    "index.d.ts",
+    "index.d.cts",
+    "index.d.mts"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/geo.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
