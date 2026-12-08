@@ -8,12 +8,13 @@ Small, tested, zero-dependency building blocks, plus an MCP server so AI assista
 
 [![CI](https://github.com/arcyntech/bangladesh-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/arcyntech/bangladesh-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![bangladesh-kit](https://img.shields.io/npm/v/bangladesh-kit?label=bangladesh-kit&color=062a42)](https://www.npmjs.com/package/bangladesh-kit)
 [![bd-taka](https://img.shields.io/npm/v/bd-taka?label=bd-taka&color=006a4e)](https://www.npmjs.com/package/bd-taka)
 [![bd-phone](https://img.shields.io/npm/v/bd-phone?label=bd-phone&color=006a4e)](https://www.npmjs.com/package/bd-phone)
 [![bd-geo](https://img.shields.io/npm/v/bd-geo?label=bd-geo&color=006a4e)](https://www.npmjs.com/package/bd-geo)
 [![bangladesh-mcp](https://img.shields.io/npm/v/bangladesh-mcp?label=bangladesh-mcp&color=f42a41)](https://www.npmjs.com/package/bangladesh-mcp)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#packages)
-![Node](https://img.shields.io/badge/node-%3E%3D18-339933.svg)
+![Node](https://img.shields.io/badge/node-%3E%3D20-339933.svg)
 
 </div>
 
@@ -23,16 +24,19 @@ Small, tested, zero-dependency building blocks, plus an MCP server so AI assista
 
 | Package | What it does | Deps |
 | --- | --- | --- |
+| [`bangladesh-kit`](./packages/bangladesh-kit) | **All-in-one**: everything below (except the MCP server) from one install | 3 libs |
 | [`bd-taka`](./packages/bd-taka) | ৳ formatting with lakh/crore grouping, Bangla digits, parsing, **amount in words** (English & বাংলা), compact `12.5 Lakh` | 0 |
 | [`bd-phone`](./packages/bd-phone) | Normalize `+880` / `880` / `01…` numbers, validate, detect operator, E.164, pretty format, masking | 0 |
 | [`bd-geo`](./packages/bd-geo) | All **8 divisions and 64 districts** in English & বাংলা, old spellings, fuzzy lookup, search | 0 |
 | [`bangladesh-mcp`](./packages/bangladesh-mcp) | **MCP server** exposing all of the above to Claude and other AI clients | MCP SDK |
 
-Every library ships **ESM + CommonJS + TypeScript types**, runs on Node 18+, Bun and Deno (and in the browser through any bundler), and has no runtime dependencies.
+Every library ships **ESM + CommonJS + TypeScript types**, runs on Node 20+, Bun and Deno (and in the browser through any bundler), and has no runtime dependencies.
 
 ## Quick look
 
 ```bash
+npm install bangladesh-kit        # everything
+# or pick only what you need
 npm install bd-taka bd-phone bd-geo
 ```
 
