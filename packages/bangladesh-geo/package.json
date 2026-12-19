@@ -1,5 +1,5 @@
 {
-  "name": "bd-geo",
+  "name": "bangladesh-geo",
   "version": "0.1.0",
   "description": "Bangladesh divisions and all 64 districts with English and Bangla names, division mapping, fuzzy lookup and search. Zero dependencies.",
   "keywords": [
@@ -16,11 +16,11 @@
   ],
   "license": "MIT",
   "author": "Arcyn Tech <contact@arcyntech.com>",
-  "homepage": "https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bd-geo#readme",
+  "homepage": "https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bangladesh-geo#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/arcyntech/bangladesh-kit.git",
-    "directory": "packages/bd-geo"
+    "directory": "packages/bangladesh-geo"
   },
   "bugs": {
     "url": "https://github.com/arcyntech/bangladesh-kit/issues"

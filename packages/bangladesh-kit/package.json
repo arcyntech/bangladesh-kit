@@ -65,6 +65,6 @@
   "dependencies": {
     "bd-taka": "^0.1.0",
     "bd-phone": "^0.1.0",
-    "bd-geo": "^0.1.0"
+    "bangladesh-geo": "^0.1.0"
   }
 }

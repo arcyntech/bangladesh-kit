@@ -16,7 +16,7 @@ First public release.
 ### bd-phone 0.1.0
 - `normalize`, `isValid`, `toE164`, `operator`, `format`, `maskPhone`, `parse` for Bangladeshi mobile numbers.
 
-### bd-geo 0.1.0
+### bangladesh-geo 0.1.0
 - All 8 divisions and 64 districts with English and Bangla names, aliases for older spellings.
 - `divisions`, `districts`, `findDivision`, `findDistrict`, `divisionOf`, `search`.
 

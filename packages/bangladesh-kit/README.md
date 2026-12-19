@@ -26,7 +26,7 @@ Works with `import` and `require`, ships TypeScript types, no runtime dependenci
 | --- | --- |
 | [`bd-taka`](https://www.npmjs.com/package/bd-taka) | ৳ formatting with lakh/crore grouping, Bangla digits, parsing, amount in words |
 | [`bd-phone`](https://www.npmjs.com/package/bd-phone) | Normalise, validate and format +880 numbers, detect the operator |
-| [`bd-geo`](https://www.npmjs.com/package/bd-geo) | 8 divisions and 64 districts in English and Bangla, search and lookup |
+| [`bangladesh-geo`](https://www.npmjs.com/package/bangladesh-geo) | 8 divisions and 64 districts in English and Bangla, search and lookup |
 
 Need only one part? Install that library on its own.
 

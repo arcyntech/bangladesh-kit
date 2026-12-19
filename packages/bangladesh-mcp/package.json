@@ -52,7 +52,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "bd-geo": "^0.1.0",
+    "bangladesh-geo": "^0.1.0",
     "bd-phone": "^0.1.0",
     "bd-taka": "^0.1.0"
   },

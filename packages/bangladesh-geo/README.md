@@ -1,19 +1,19 @@
-# bd-geo
+# bangladesh-geo
 
 **Bangladesh divisions and districts for JavaScript** — all 8 divisions and 64 districts with English and বাংলা names, division mapping, old spellings, tolerant lookup and search.
 
-[![npm](https://img.shields.io/npm/v/bd-geo?color=006a4e)](https://www.npmjs.com/package/bd-geo)
+[![npm](https://img.shields.io/npm/v/bangladesh-geo?color=006a4e)](https://www.npmjs.com/package/bangladesh-geo)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/arcyntech/bangladesh-kit/blob/main/LICENSE)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](./package.json)
 
 Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit). Zero dependencies, ESM + CommonJS, TypeScript types included, Node 18+.
 
 ```bash
-npm install bd-geo
+npm install bangladesh-geo
 ```
 
 ```js
-import { divisions, districts, findDistrict, findDivision, divisionOf, search } from 'bd-geo';
+import { divisions, districts, findDistrict, findDivision, divisionOf, search } from 'bangladesh-geo';
 
 divisions().length;                      // 8
 districts().length;                      // 64

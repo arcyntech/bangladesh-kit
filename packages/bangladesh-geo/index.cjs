@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * bd-geo — Bangladesh divisions and districts with English + Bangla names.
+ * bangladesh-geo — Bangladesh divisions and districts with English + Bangla names.
  * Zero dependencies. MIT © 2026 Arcyn Tech.
  */
 

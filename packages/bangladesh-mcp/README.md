@@ -5,7 +5,7 @@
 [![npm](https://img.shields.io/npm/v/bangladesh-mcp?color=f42a41)](https://www.npmjs.com/package/bangladesh-mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/arcyntech/bangladesh-kit/blob/main/LICENSE)
 
-Language models often get lakh/crore grouping wrong, invent Bangla number words, and confuse old and new district spellings. This server gives them deterministic, tested tools instead, built on [`bd-taka`](https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bd-taka), [`bd-phone`](https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bd-phone) and [`bd-geo`](https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bd-geo) from [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit).
+Language models often get lakh/crore grouping wrong, invent Bangla number words, and confuse old and new district spellings. This server gives them deterministic, tested tools instead, built on [`bd-taka`](https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bd-taka), [`bd-phone`](https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bd-phone) and [`bangladesh-geo`](https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bangladesh-geo) from [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit).
 
 It runs locally over stdio, makes no network requests and needs no API keys.
 
@@ -70,7 +70,7 @@ const server = createServer(); // connect to any MCP transport
 ## Notes
 
 - Operator detection is by prefix; numbers can be ported between operators.
-- Upazilas are not included yet (see [bd-geo](https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bd-geo)).
+- Upazilas are not included yet (see [bangladesh-geo](https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bangladesh-geo)).
 - Requires Node 18+.
 
 ## License

@@ -21,6 +21,6 @@ We aim to acknowledge reports within 3 working days and to ship a fix or mitigat
 
 ## Scope notes
 
-- `bd-taka`, `bd-phone` and `bd-geo` are pure functions with no I/O and no dependencies.
+- `bd-taka`, `bd-phone` and `bangladesh-geo` are pure functions with no I/O and no dependencies.
 - `bangladesh-mcp` runs locally over stdio, makes no network requests and reads no files. Its only dependency outside this repo is the official `@modelcontextprotocol/sdk`.
 - Releases are published from CI with [npm provenance](https://docs.npmjs.com/generating-provenance-statements).

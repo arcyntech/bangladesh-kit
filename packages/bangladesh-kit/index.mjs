@@ -6,7 +6,7 @@ export const {
   numberToWords, takaInWords, compact,
   // bd-phone
   OPERATORS, normalize, isValid, toE164, operator, format, maskPhone, parse,
-  // bd-geo
+  // bangladesh-geo
   divisions, districts, findDivision, findDistrict, divisionOf, search,
   // namespaces
   taka, phone, geo,

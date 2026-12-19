@@ -1,6 +1,6 @@
 import { formatTaka, takaInWords, compact, parseTaka } from 'bd-taka';
 import { parse as parsePhone, format as formatPhone } from 'bd-phone';
-import { divisions, districts, findDistrict, findDivision, search } from 'bd-geo';
+import { divisions, districts, findDistrict, findDivision, search } from 'bangladesh-geo';
 
 /** Accept a number or a Taka string ("৳১২,৩৪৫", "Tk 1,000"). */
 function toAmount(value) {

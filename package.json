@@ -16,7 +16,7 @@
   "workspaces": [
     "packages/bd-taka",
     "packages/bd-phone",
-    "packages/bd-geo",
+    "packages/bangladesh-geo",
     "packages/bangladesh-mcp",
     "packages/bangladesh-kit"
   ],
