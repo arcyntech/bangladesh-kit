@@ -96,6 +96,15 @@ describe('findDistrict', () => {
     assert.equal(findDistrict('bogra').id, 'bogura');
     assert.equal(findDistrict('barisal').id, 'barishal');
   });
+  test('informal Banglish spellings', () => {
+    assert.equal(findDistrict('Chatgaon').id, 'chattogram');
+    assert.equal(findDistrict('Shylet').id, 'sylhet');
+    assert.equal(findDistrict('silet').id, 'sylhet');
+    assert.equal(findDistrict('Joshor').id, 'jashore');
+    assert.equal(findDivision('Chatgaon').id, 'chattogram');
+    assert.equal(findDivision('Shylet').id, 'sylhet');
+    assert.equal(findDivision('Silet').id, 'sylhet');
+  });
   test('punctuation, spacing, suffixes', () => {
     assert.equal(findDistrict('coxs bazar').id, 'coxs-bazar');
     assert.equal(findDistrict("  Cox's-Bazar ").id, 'coxs-bazar');

@@ -3,19 +3,20 @@
 /**
  * Bangladesh administrative data: 8 divisions, 64 districts (zila).
  * English names follow the current official romanization (2018 spelling changes:
- * Barishal, Chattogram, Cumilla, Jashore, Bogura). Older spellings are kept as aliases.
+ * Barishal, Chattogram, Cumilla, Jashore, Bogura). Older spellings are kept as aliases,
+ * with a few informal Banglish ones that people type (Chatgaon, Joshor, Shylet, Silet).
  */
 
 // [id, English, Bangla, aliases]
 const DIVISIONS = [
   ['barishal', 'Barishal', 'বরিশাল', ['Barisal']],
-  ['chattogram', 'Chattogram', 'চট্টগ্রাম', ['Chittagong']],
+  ['chattogram', 'Chattogram', 'চট্টগ্রাম', ['Chittagong', 'Chatgaon']],
   ['dhaka', 'Dhaka', 'ঢাকা', ['Dacca']],
   ['khulna', 'Khulna', 'খুলনা', []],
   ['mymensingh', 'Mymensingh', 'ময়মনসিংহ', ['Maimansingh']],
   ['rajshahi', 'Rajshahi', 'রাজশাহী', []],
   ['rangpur', 'Rangpur', 'রংপুর', []],
-  ['sylhet', 'Sylhet', 'সিলেট', []],
+  ['sylhet', 'Sylhet', 'সিলেট', ['Shylet', 'Silet']],
 ];
 
 // divisionId → [id, English, Bangla, aliases][]
@@ -32,7 +33,7 @@ const DISTRICTS = {
     ['bandarban', 'Bandarban', 'বান্দরবান', []],
     ['brahmanbaria', 'Brahmanbaria', 'ব্রাহ্মণবাড়িয়া', ['B. Baria']],
     ['chandpur', 'Chandpur', 'চাঁদপুর', []],
-    ['chattogram', 'Chattogram', 'চট্টগ্রাম', ['Chittagong', 'Ctg']],
+    ['chattogram', 'Chattogram', 'চট্টগ্রাম', ['Chittagong', 'Ctg', 'Chatgaon']],
     ['cumilla', 'Cumilla', 'কুমিল্লা', ['Comilla']],
     ['coxs-bazar', "Cox's Bazar", 'কক্সবাজার', ['Coxs Bazar', 'Coxsbazar']],
     ['feni', 'Feni', 'ফেনী', []],
@@ -59,7 +60,7 @@ const DISTRICTS = {
   khulna: [
     ['bagerhat', 'Bagerhat', 'বাগেরহাট', []],
     ['chuadanga', 'Chuadanga', 'চুয়াডাঙ্গা', []],
-    ['jashore', 'Jashore', 'যশোর', ['Jessore']],
+    ['jashore', 'Jashore', 'যশোর', ['Jessore', 'Joshor']],
     ['jhenaidah', 'Jhenaidah', 'ঝিনাইদহ', ['Jhenaidaha']],
     ['khulna', 'Khulna', 'খুলনা', []],
     ['kushtia', 'Kushtia', 'কুষ্টিয়া', []],
@@ -98,7 +99,7 @@ const DISTRICTS = {
     ['habiganj', 'Habiganj', 'হবিগঞ্জ', []],
     ['moulvibazar', 'Moulvibazar', 'মৌলভীবাজার', ['Moulvi Bazar', 'Maulvibazar']],
     ['sunamganj', 'Sunamganj', 'সুনামগঞ্জ', []],
-    ['sylhet', 'Sylhet', 'সিলেট', []],
+    ['sylhet', 'Sylhet', 'সিলেট', ['Shylet', 'Silet']],
   ],
 };
 
