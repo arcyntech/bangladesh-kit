@@ -7,7 +7,7 @@ Zero dependencies, fully typed, Python 3.10+. Gives the same answers as the [Jav
 ## Install
 
 ```bash
-pip install "bangladesh-kit @ git+https://github.com/arcyntech/bangladesh-kit.git#subdirectory=python"
+pip install bangladesh-kit
 ```
 
 ## Phone numbers

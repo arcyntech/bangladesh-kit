@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-26
+
 ### bangladesh-kit for Python
 - First Python release: `phone` and `geo`, with the same answers as `bd-phone` and `bangladesh-geo`. Python 3.10+, typed, zero dependencies.
 
@@ -34,4 +36,5 @@ First public release.
 ### bangladesh-mcp 0.1.0
 - MCP stdio server with tools `taka_format`, `taka_in_words`, `phone_validate`, `geo_lookup`, `geo_list_districts`.
 
+[0.2.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.2.0
 [0.1.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.1.0

@@ -1,6 +1,6 @@
 {
   "name": "bangladesh-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for Bangladesh: Taka formatting and amount-in-words (English & Bangla), mobile number validation with operator detection, and district/division lookup — for Claude and any MCP client.",
   "keywords": [
     "mcp",
@@ -52,9 +52,9 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "bangladesh-geo": "^0.1.0",
-    "bd-phone": "^0.1.0",
-    "bd-taka": "^0.1.0"
+    "bangladesh-geo": "^0.2.0",
+    "bd-phone": "^0.2.0",
+    "bd-taka": "^0.2.0"
   },
   "publishConfig": {
     "access": "public"

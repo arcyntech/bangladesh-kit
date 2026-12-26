@@ -1,6 +1,6 @@
 {
   "name": "bd-taka",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Bangladeshi Taka (BDT) toolkit: ৳ formatting with lakh/crore grouping, Bangla digits, parsing, amount in words (English & Bangla) and compact Lakh/Crore. Zero dependencies.",
   "keywords": [
     "bangladesh",
