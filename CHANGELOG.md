@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-26
+
 ### Python
 - The Python version is now five packages with the same names as on npm: `bd-taka`, `bd-phone`, `bangladesh-geo`, `bangladesh-mcp` and `bangladesh-kit`. Install only what you need.
 - The MCP server now starts with `uvx bangladesh-mcp`. The older `uvx --from "bangladesh-kit[mcp]" bangladesh-mcp` still works.
@@ -53,6 +55,7 @@ First public release.
 ### bangladesh-mcp 0.1.0
 - MCP stdio server with tools `taka_format`, `taka_in_words`, `phone_validate`, `geo_lookup`, `geo_list_districts`.
 
+[0.4.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.4.0
 [0.3.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.3.0
 [0.2.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.2.0
 [0.1.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.1.0

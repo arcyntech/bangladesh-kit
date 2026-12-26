@@ -1,6 +1,6 @@
 {
   "name": "bangladesh-geo",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Bangladesh divisions and all 64 districts with English and Bangla names, division mapping, fuzzy lookup and search. Zero dependencies.",
   "keywords": [
     "bangladesh",
