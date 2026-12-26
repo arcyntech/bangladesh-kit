@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bangladesh-kit"
+version = "0.3.0"
+description = "Building blocks for Bangladeshi software in one install: Taka formatting and amounts in words, mobile numbers, divisions and districts."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Arcyn Tech", email = "contact@arcyntech.com" }]
+keywords = ["bangladesh", "taka", "bdt", "lakh", "crore", "amount-in-words", "phone", "msisdn", "e164", "district", "zila", "bangla", "bengali", "address"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Natural Language :: Bengali",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Typing :: Typed",
+]
+dependencies = [
+  "bd-taka~=0.3.0",
+  "bd-phone~=0.3.0",
+  "bangladesh-geo~=0.3.0",
+]
+
+[project.optional-dependencies]
+mcp = ["bangladesh-mcp~=0.3.0; python_version >= '3.11'"]
+
+[project.urls]
+Homepage = "https://github.com/arcyntech/bangladesh-kit/tree/main/python/packages/bangladesh-kit#readme"
+Repository = "https://github.com/arcyntech/bangladesh-kit"
+Issues = "https://github.com/arcyntech/bangladesh-kit/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bangladesh_kit"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "README.md", "LICENSE"]

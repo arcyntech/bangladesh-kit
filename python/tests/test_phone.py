@@ -1,6 +1,6 @@
 import pytest
 
-from bangladesh_kit import phone
+import bd_phone as phone
 
 
 @pytest.mark.parametrize(

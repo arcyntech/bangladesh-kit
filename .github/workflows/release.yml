@@ -4,7 +4,7 @@ name: Release
 # cause and use "Re-run failed jobs": whatever is already published is skipped.
 #
 # There are no stored tokens. npm and PyPI trust this file by its name, so renaming
-# it means updating the trusted publisher on PyPI and on all five npm packages.
+# it means updating the trusted publisher of all five packages on both registries.
 
 on:
   push:
@@ -33,7 +33,7 @@ jobs:
         working-directory: python
       - run: uv run mypy
         working-directory: python
-      - run: uv build
+      - run: for dir in packages/*; do uv build "$dir" --out-dir "dist/${dir##*/}"; done
         working-directory: python
       - uses: actions/upload-artifact@v7
         with:
@@ -67,9 +67,16 @@ jobs:
             fi
           done
 
-  pypi:
+  # PyPI tells the packages apart by their environment, so each one has its own job.
+  pypi-libraries:
+    name: pypi (${{ matrix.package }})
     needs: check
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [bd-taka, bd-phone, bangladesh-geo]
+    environment: ${{ matrix.package }}
     permissions:
       id-token: write # trusted publishing
     steps:
@@ -79,4 +86,27 @@ jobs:
           path: dist
       - uses: pypa/gh-action-pypi-publish@v1.14.3
         with:
+          packages-dir: dist/${{ matrix.package }}
+          skip-existing: true # makes a re-run safe
+
+  # These two depend on the libraries, so they go out after them.
+  pypi:
+    name: pypi (${{ matrix.package }})
+    needs: pypi-libraries
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [bangladesh-kit, bangladesh-mcp]
+    environment: ${{ matrix.package }}
+    permissions:
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
+        with:
+          packages-dir: dist/${{ matrix.package }}
           skip-existing: true # makes a re-run safe

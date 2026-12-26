@@ -51,4 +51,4 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: uv run pytest
       - run: uv run mypy
-      - run: uv build
+      - run: for dir in packages/*; do uv build "$dir"; done

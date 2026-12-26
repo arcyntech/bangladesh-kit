@@ -13,7 +13,7 @@ npm test           # runs every package's tests
 
 Node 20 or newer is required. There is no build step: each library ships hand-written CommonJS (`index.cjs`), a thin ESM wrapper (`index.mjs`) and hand-written types.
 
-The Python package is in `python/`. It needs [uv](https://docs.astral.sh/uv/), and `npm install` from the step above:
+The Python packages are in `python/packages/`. They need [uv](https://docs.astral.sh/uv/), and `npm install` from the step above:
 
 ```bash
 cd python
@@ -30,13 +30,13 @@ packages/
   bangladesh-geo/   divisions and districts
   bangladesh-mcp/   MCP server built on the three libraries
   bangladesh-kit/   all three libraries in one install
-python/             the same tools for Python, in one package
+python/packages/    the same five packages for Python
 scripts/            the release command
 ```
 
 ## Ground rules
 
-- **Zero runtime dependencies** for `bd-taka`, `bd-phone`, `bangladesh-geo` and the Python package. Only `bangladesh-mcp` and the optional `mcp` extra in Python may depend on other packages.
+- **Zero runtime dependencies** for `bd-taka`, `bd-phone` and `bangladesh-geo`, in JavaScript and in Python. Only `bangladesh-mcp` may depend on packages from outside this project.
 - **Tests with every change.** We use the built-in `node:test` runner, and pytest for Python. Cover edge cases (0, negatives, very large numbers, Bangla digits, malformed input).
 - **Keep the types in sync.** If you change the public API, update `index.d.mts` (ESM) and `index.d.ts` / `index.d.cts` (CommonJS, identical files — a test checks this).
 - **Keep JavaScript and Python the same.** If you change what a JavaScript package does, change `python/` too. After editing place names, Bangla number words or MCP tool descriptions, run `node python/scripts/sync_data.mjs`. A test fails if the two differ.
@@ -49,7 +49,7 @@ We use [Conventional Commits](https://www.conventionalcommits.org/): `feat(bangl
 
 ## Releasing (maintainers)
 
-All five npm packages and the Python package share one version number. One command releases them together.
+All five npm packages and all five Python packages share one version number. One command releases them together.
 
 1. Write what changed under `## [Unreleased]` in `CHANGELOG.md` and commit it to `main`.
 2. Try it: `npm run release -- minor --dry-run`. This runs every check and test, then puts the files back.
@@ -59,7 +59,7 @@ The command sets the version everywhere, runs both test suites, commits, tags an
 
 If only one registry fails, fix the cause and choose "Re-run failed jobs" in GitHub Actions. Versions that are already published are skipped.
 
-No tokens are stored. npm and PyPI accept uploads from `release.yml` in this repository through trusted publishing, set once for each package.
+No tokens are stored. npm and PyPI accept uploads from `release.yml` in this repository through trusted publishing, set once for each package. On PyPI, a new package also needs its own environment name in the publisher settings, the same as the package name.
 
 ## Good first contributions
 

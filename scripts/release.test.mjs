@@ -10,9 +10,11 @@ test('npm and Python packages all have the same version', () => {
 
 test('a new version reaches every file', () => {
   const files = filesAt('9.8.7');
-  assert.equal(Object.keys(files).length, 8);
+  assert.equal(Object.keys(files).length, 12);
   for (const [file, text] of Object.entries(files)) assert.match(text, /^\s*"?version"?\s*[:=] "9\.8\.7"/m, file);
   assert.equal(JSON.parse(files['packages/bangladesh-mcp/package.json']).dependencies['bd-phone'], '^9.8.7');
+  assert.equal(files['python/packages/bangladesh-kit/pyproject.toml'].match(/~=9\.8\.7/g).length, 4);
+  assert.match(files['python/packages/bangladesh-mcp/pyproject.toml'], /"mcp>=2/);
   assert.match(JSON.parse(files['packages/bangladesh-mcp/package.json']).dependencies['@modelcontextprotocol/sdk'], /^\^1\./);
 });
 

@@ -3,7 +3,7 @@ import unicodedata
 
 import pytest
 
-from bangladesh_kit import geo
+import bangladesh_geo as geo
 
 COUNTS = {
     "barishal": 6,

@@ -30,7 +30,13 @@ export function filesAt(version) {
     bump(lock);
     for (const key of ['', ...workspaces]) bump(lock.packages[key]);
   });
-  files['python/pyproject.toml'] = read('python/pyproject.toml').replace(/^version = ".*"$/m, `version = "${version}"`);
+  // The Python packages have the same names and depend on each other in the same way.
+  for (const name of names) {
+    const file = `python/packages/${name}/pyproject.toml`;
+    files[file] = read(file)
+      .replace(/^version = ".*"$/m, `version = "${version}"`)
+      .replace(/"([\w-]+)~=[\d.]+/g, (pin, dependency) => (names.includes(dependency) ? `"${dependency}~=${version}` : pin));
+  }
   return files;
 }
 

@@ -1,4 +1,4 @@
-"""Generated from packages/bd-taka/index.cjs by scripts/sync_data.mjs. Do not edit."""
+"""Generated from packages/bd-taka/index.cjs by python/scripts/sync_data.mjs. Do not edit."""
 
 # Bangla words for 0 to 99, ten to a line. They are irregular, so each one is listed.
 BANGLA_0_TO_99 = (

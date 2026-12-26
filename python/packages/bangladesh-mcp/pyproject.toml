@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bangladesh-mcp"
+version = "0.3.0"
+description = "MCP server for Bangladesh: Taka formatting and amounts in words, mobile number checks, and division and district lookup, for Claude and any MCP client."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Arcyn Tech", email = "contact@arcyntech.com" }]
+keywords = ["mcp", "model-context-protocol", "claude", "ai", "bangladesh", "taka", "phone", "district"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Natural Language :: Bengali",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Typing :: Typed",
+]
+dependencies = [
+  "bd-taka~=0.3.0",
+  "bd-phone~=0.3.0",
+  "bangladesh-geo~=0.3.0",
+  "anyio>=4",
+  "mcp>=2.4.1,<3",
+]
+
+[project.scripts]
+bangladesh-mcp = "bangladesh_mcp:main"
+
+[project.urls]
+Homepage = "https://github.com/arcyntech/bangladesh-kit/tree/main/python/packages/bangladesh-mcp#readme"
+Repository = "https://github.com/arcyntech/bangladesh-kit"
+Issues = "https://github.com/arcyntech/bangladesh-kit/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bangladesh_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "README.md", "LICENSE"]

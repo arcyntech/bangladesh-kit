@@ -30,7 +30,8 @@ Small, tested, zero-dependency building blocks, plus an MCP server so AI assista
 | [`bd-phone`](./packages/bd-phone) | Normalize `+880` / `880` / `01…` numbers, validate, detect operator, E.164, pretty format, masking | 0 |
 | [`bangladesh-geo`](./packages/bangladesh-geo) | All **8 divisions and 64 districts** in English & বাংলা, old spellings, fuzzy lookup, search | 0 |
 | [`bangladesh-mcp`](./packages/bangladesh-mcp) | **MCP server** exposing all of the above to Claude and other AI clients | MCP SDK |
-| [`bangladesh-kit` for Python](./python) | All of the above for **Python 3.10+** in one package, with the same answers. `pip install bangladesh-kit` | 0 |
+
+All five are on **npm and PyPI** under the same names. The [Python packages](./python) need Python 3.10+ (3.11+ for the MCP server) and give the same answers.
 
 Every JavaScript library ships **ESM + CommonJS + TypeScript types**, runs on Node 20+, Bun and Deno (and in the browser through any bundler), and has no runtime dependencies.
 
@@ -40,6 +41,11 @@ Every JavaScript library ships **ESM + CommonJS + TypeScript types**, runs on No
 npm install bangladesh-kit        # everything
 # or pick only what you need
 npm install bd-taka bd-phone bangladesh-geo
+```
+
+```bash
+pip install bangladesh-kit        # the same for Python
+pip install bd-taka bd-phone bangladesh-geo
 ```
 
 ```js
@@ -71,7 +77,7 @@ districts('mymensingh').map(d => d.name); // ["Jamalpur", "Mymensingh", "Netroko
 claude mcp add bangladesh -- npx -y bangladesh-mcp
 ```
 
-Or with Python: `claude mcp add bangladesh -- uvx --from "bangladesh-kit[mcp]" bangladesh-mcp`
+Or with Python: `claude mcp add bangladesh -- uvx bangladesh-mcp`
 
 Then ask: *"Write ৳4,50,000 in Bangla words for a cheque"*, *"Which operator is 01912-345678?"* or *"List the districts of Sylhet division in Bangla"*. See [`bangladesh-mcp`](./packages/bangladesh-mcp) for Claude Desktop and other clients.
 

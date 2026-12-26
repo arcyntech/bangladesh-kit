@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from bangladesh_kit import taka
+import bd_taka as taka
 
 
 @pytest.mark.parametrize(

@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bd-taka"
+version = "0.3.0"
+description = "Bangladeshi Taka (BDT) for Python: lakh/crore formatting, Bangla digits, parsing and amounts in words in English and Bangla. Zero dependencies."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Arcyn Tech", email = "contact@arcyntech.com" }]
+keywords = ["bangladesh", "taka", "bdt", "currency", "lakh", "crore", "amount-in-words", "number-to-words", "bangla", "bengali"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Natural Language :: Bengali",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/arcyntech/bangladesh-kit/tree/main/python/packages/bd-taka#readme"
+Repository = "https://github.com/arcyntech/bangladesh-kit"
+Issues = "https://github.com/arcyntech/bangladesh-kit/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bd_taka"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "README.md", "LICENSE"]

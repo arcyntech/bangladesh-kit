@@ -1,4 +1,4 @@
-"""Generated from packages/bangladesh-geo/data.cjs by scripts/sync_data.mjs. Do not edit."""
+"""Generated from packages/bangladesh-geo/data.cjs by python/scripts/sync_data.mjs. Do not edit."""
 
 from __future__ import annotations
 

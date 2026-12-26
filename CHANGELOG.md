@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Python
+- The Python version is now five packages with the same names as on npm: `bd-taka`, `bd-phone`, `bangladesh-geo`, `bangladesh-mcp` and `bangladesh-kit`. Install only what you need.
+- The MCP server now starts with `uvx bangladesh-mcp`. The older `uvx --from "bangladesh-kit[mcp]" bangladesh-mcp` still works.
+- `bangladesh-kit` installs the three libraries. Code that uses `from bangladesh_kit import taka, phone, geo` works as before. The module `bangladesh_kit.mcp_server` moved to `bangladesh_mcp`.
+
+### npm packages
+- No changes. The version moves together with the Python packages.
+
 ## [0.3.0] — 2026-12-26
 
 ### bangladesh-kit for Python

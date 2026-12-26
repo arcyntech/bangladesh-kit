@@ -4,7 +4,12 @@ import sys
 
 import pytest
 
-from bangladesh_kit.mcp_server import TOOLS, call_tool, create_server
+pytest.importorskip("bangladesh_mcp", reason="needs Python 3.11+")
+
+import anyio
+import mcp
+
+from bangladesh_mcp import TOOLS, call_tool, create_server
 
 
 def test_every_tool_runs():
@@ -32,9 +37,6 @@ def test_errors_are_results():
 
 
 def test_client_can_call_the_server():
-    mcp = pytest.importorskip("mcp")
-    import anyio
-
     async def run():
         async with mcp.Client(create_server()) as client:
             listed = await client.list_tools()
@@ -47,11 +49,10 @@ def test_client_can_call_the_server():
 
 
 def test_answers_over_stdio():
-    pytest.importorskip("mcp")
     params = {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}
     request = {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": params}
     run = subprocess.run(
-        [sys.executable, "-m", "bangladesh_kit.mcp_server"],
+        [sys.executable, "-m", "bangladesh_mcp"],
         input=json.dumps(request) + "\n",
         capture_output=True,
         encoding="utf-8",

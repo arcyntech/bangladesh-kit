@@ -1,30 +1,31 @@
 """MCP server with the Taka, phone and district tools, for Claude and other AI clients.
 
 Python port of the ``bangladesh-mcp`` npm package, with the same tools and results.
-It needs the ``mcp`` extra. Run it with
-``uvx --from "bangladesh-kit[mcp]" bangladesh-mcp``.
+Run it with ``uvx bangladesh-mcp``.
 """
 
 from __future__ import annotations
 
 import json
-import sys
 from collections.abc import Callable
 from decimal import Decimal
 from importlib.metadata import version
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
-from . import geo, phone, taka
-
-if TYPE_CHECKING:
-    from mcp.server.lowlevel import Server
+import anyio
+import bangladesh_geo as geo
+import bd_phone as phone
+import bd_taka as taka
+import mcp_types as types
+from mcp.server.lowlevel import Server
+from mcp.server.stdio import stdio_server
 
 __all__ = ["TOOLS", "call_tool", "create_server", "main"]
 
 #: Name, description and input schema of every tool.
 TOOLS: list[dict[str, Any]] = json.loads(
-    Path(__file__).with_name("_mcp_tools.json").read_text("utf-8")
+    Path(__file__).with_name("_tools.json").read_text("utf-8")
 )
 
 
@@ -138,9 +139,6 @@ def call_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[str, A
 
 def create_server() -> Server[Any]:
     """Create the server, ready to run on any MCP transport."""
-    import mcp_types as types
-    from mcp.server.lowlevel import Server
-
     async def list_tools(_context: Any, _params: Any) -> types.ListToolsResult:
         return types.ListToolsResult.model_validate({"tools": TOOLS})
 
@@ -149,7 +147,7 @@ def create_server() -> Server[Any]:
 
     return Server(
         "bangladesh-mcp",
-        version=version("bangladesh-kit"),
+        version=version("bangladesh-mcp"),
         on_list_tools=list_tools,
         on_call_tool=run_tool,
     )
@@ -157,20 +155,10 @@ def create_server() -> Server[Any]:
 
 def main() -> None:
     """Run the server on stdin and stdout."""
-    try:
-        import anyio
-        from mcp.server.stdio import stdio_server
-
-        server = create_server()
-    except ImportError:
-        sys.exit('bangladesh-mcp needs Python 3.11+ and: pip install "bangladesh-kit[mcp]"')
+    server = create_server()
 
     async def run() -> None:
         async with stdio_server() as (read, write):
             await server.run(read, write, server.create_initialization_options())
 
     anyio.run(run)
-
-
-if __name__ == "__main__":
-    main()

@@ -5,12 +5,14 @@ import os
 import random
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
-from bangladesh_kit import geo, phone, taka
-from bangladesh_kit.mcp_server import TOOLS, call_tool
+import bangladesh_geo as geo
+import bd_phone as phone
+import bd_taka as taka
 
 SCRIPT = Path(__file__).with_name("parity.mjs")
 JS_INSTALLED = (SCRIPT.parents[2] / "node_modules" / "bd-taka").exists()
@@ -160,13 +162,16 @@ def test_same_answers():
         actual = taka.parse(value)
         assert (actual if actual is None else float(actual)) == expected, repr(value)
 
-    for (name, arguments), (is_error, content) in zip(CALLS, js["calls"], strict=True):
-        actual = call_tool(name, arguments)
-        assert actual.get("isError", False) == is_error, (name, arguments)
-        assert actual.get("structuredContent") == content, (name, arguments)
-
-    assert js["tools"] == TOOLS
     assert [[d.id, d.name, d.bn, list(d.aliases)] for d in geo.divisions()] == js["divisions"]
     assert [
         [d.id, d.name, d.bn, d.division_id, list(d.aliases)] for d in geo.districts()
     ] == js["districts"]
+
+    if sys.version_info >= (3, 11):  # The MCP SDK does not support Python 3.10.
+        from bangladesh_mcp import TOOLS, call_tool
+
+        for (name, arguments), (is_error, content) in zip(CALLS, js["calls"], strict=True):
+            actual = call_tool(name, arguments)
+            assert actual.get("isError", False) == is_error, (name, arguments)
+            assert actual.get("structuredContent") == content, (name, arguments)
+        assert js["tools"] == TOOLS

@@ -14,7 +14,7 @@ from decimal import ROUND_HALF_UP, Context, Decimal
 from numbers import Integral
 from typing import Literal, NamedTuple
 
-from ._taka_data import BANGLA_0_TO_99
+from ._data import BANGLA_0_TO_99
 
 __all__ = [
     "SIGN",

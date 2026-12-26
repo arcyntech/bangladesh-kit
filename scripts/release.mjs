@@ -1,4 +1,4 @@
-// Releases every npm package and the Python package with one version number.
+// Releases all npm and Python packages with one version number.
 //
 //   npm run release -- minor            0.1.0 to 0.2.0 (or patch, major, 0.2.0)
 //   npm run release -- minor --dry-run  do everything except commit, tag and push
@@ -11,7 +11,11 @@ import { currentVersion, filesAt, nextVersion, read, releaseChangelog } from './
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 
-const GENERATED = ['_geo_data.py', '_taka_data.py', '_mcp_tools.json'].map((file) => `python/src/bangladesh_kit/${file}`);
+const GENERATED = [
+  'bd-taka/src/bd_taka/_data.py',
+  'bangladesh-geo/src/bangladesh_geo/_data.py',
+  'bangladesh-mcp/src/bangladesh_mcp/_tools.json',
+].map((file) => `python/packages/${file}`);
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const run = (command, cwd = '.') => {

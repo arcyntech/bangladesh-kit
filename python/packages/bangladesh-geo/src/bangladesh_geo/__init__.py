@@ -11,7 +11,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Literal, TypeVar
 
-from ._geo_data import DISTRICTS, DIVISIONS
+from ._data import DISTRICTS, DIVISIONS
 
 __all__ = [
     "District",
