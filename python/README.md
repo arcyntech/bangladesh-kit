@@ -1,14 +1,42 @@
 # bangladesh-kit for Python
 
-Bangladeshi mobile numbers and district names for Python. Clean up whatever people type, and get one consistent value to store.
+Taka amounts, mobile numbers and district names for Bangladeshi software. Clean up whatever people type, and get one consistent value to store.
 
-Zero dependencies, fully typed, Python 3.10+. Gives the same answers as the [JavaScript packages](https://github.com/arcyntech/bangladesh-kit) `bd-phone` and `bangladesh-geo`; a test compares the two.
+Zero dependencies, fully typed, Python 3.10+. Gives the same answers as the [JavaScript packages](https://github.com/arcyntech/bangladesh-kit); a test compares the two.
 
 ## Install
 
 ```bash
 pip install bangladesh-kit
 ```
+
+## Taka
+
+```python
+from decimal import Decimal
+
+from bangladesh_kit import taka
+
+taka.format(1234567.5)                # '৳12,34,567.50'
+taka.format(1234567.5, bangla=True)   # '৳১২,৩৪,৫৬৭.৫০'
+taka.format(950, symbol="Tk", space=True, decimals=0)  # 'Tk 950'
+taka.format_number(1234567)           # '12,34,567'
+
+taka.parse("৳১২,৩৪৫")                 # Decimal('12345')
+taka.parse("Tk. 2,500.75")            # Decimal('2500.75')
+taka.parse("call me")                 # None
+
+taka.in_words(1234567.5)
+# 'Twelve Lakh Thirty-Four Thousand Five Hundred Sixty-Seven Taka and Fifty Paisa'
+taka.in_words(500, lang="bn", only=True)  # 'পাঁচশত টাকা মাত্র'
+taka.number_to_words(100000)          # 'One Lakh'
+taka.compact(Decimal("1250000"))      # '12.5 Lakh'
+taka.to_bangla_digits("2026")         # '২০২৬'
+```
+
+Amounts can be `int`, `float` or `Decimal`. `parse` returns a `Decimal`, so no paisa is lost. Halves round away from zero: `1.005` becomes `৳1.01`.
+
+`parse` returns `None` for text it cannot read. The other functions raise `TypeError` or `ValueError`, so a bad amount never ends up on an invoice.
 
 ## Phone numbers
 
@@ -99,20 +127,41 @@ def create_order(order: Order) -> Order:
 
 Posting `{"phone": "+880 1712-345678", "district": "Comilla"}` gives you `{"phone": "01712345678", "district": "cumilla"}`.
 
+## MCP server for AI assistants
+
+Gives Claude and other AI clients five tools: format Taka, write an amount in words, check a phone number, look up a place and list districts. It runs on your computer and needs no API key. It needs Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+
+```bash
+claude mcp add bangladesh -- uvx --from "bangladesh-kit[mcp]" bangladesh-mcp
+```
+
+For Claude Desktop, add this to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "bangladesh": {
+      "command": "uvx",
+      "args": ["--from", "bangladesh-kit[mcp]", "bangladesh-mcp"]
+    }
+  }
+}
+```
+
 ## Not included yet
 
-Upazilas, postcodes and landlines. The Taka functions are JavaScript only for now. If you need one of these, [open an issue](https://github.com/arcyntech/bangladesh-kit/issues).
+Upazilas, postcodes and landlines. If you need one of these, [open an issue](https://github.com/arcyntech/bangladesh-kit/issues).
 
 ## Development
 
-From the `python` folder:
+Run `npm install` in the repository root once, because the tests also run the JavaScript packages. Then, from the `python` folder:
 
 ```bash
 uv run pytest
 uv run mypy
 ```
 
-District names come from `packages/bangladesh-geo/data.cjs`. Edit them there, then run `node python/scripts/sync_geo_data.mjs` from the repository root.
+Place names, Bangla number words and MCP tool descriptions come from the JavaScript packages. Edit them there, then run `node python/scripts/sync_data.mjs` from the repository root.
 
 ## License
 

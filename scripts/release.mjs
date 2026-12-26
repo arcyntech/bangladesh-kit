@@ -11,7 +11,7 @@ import { currentVersion, filesAt, nextVersion, read, releaseChangelog } from './
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 
-const GEO_DATA = 'python/src/bangladesh_kit/_geo_data.py';
+const GENERATED = ['_geo_data.py', '_taka_data.py', '_mcp_tools.json'].map((file) => `python/src/bangladesh_kit/${file}`);
 
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const run = (command, cwd = '.') => {
@@ -49,14 +49,12 @@ function main() {
 
   const changed = filesAt(version);
   changed['CHANGELOG.md'] = releaseChangelog(read('CHANGELOG.md'), version, new Date().toISOString().slice(0, 10));
-  // Only the first PyPI release changes this. Remove it afterwards.
-  changed['python/README.md'] = read('python/README.md').replace(/^pip install "bangladesh-kit @ git.*"$/m, 'pip install bangladesh-kit');
 
-  const paths = [...Object.keys(changed), GEO_DATA];
+  const paths = [...Object.keys(changed), ...GENERATED];
   const before = Object.fromEntries(paths.map((file) => [file, read(file)]));
   try {
     writeAll(changed);
-    run('node python/scripts/sync_geo_data.mjs');
+    run('node python/scripts/sync_data.mjs');
     run('npm test');
     run('uv run pytest', 'python');
     run('uv run mypy', 'python');

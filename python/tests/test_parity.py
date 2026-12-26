@@ -9,14 +9,15 @@ from pathlib import Path
 
 import pytest
 
-from bangladesh_kit import geo, phone
+from bangladesh_kit import geo, phone, taka
+from bangladesh_kit.mcp_server import TOOLS, call_tool
 
 SCRIPT = Path(__file__).with_name("parity.mjs")
-JS_PACKAGES = SCRIPT.parents[2] / "packages"
+JS_INSTALLED = (SCRIPT.parents[2] / "node_modules" / "bd-taka").exists()
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("CI") and not (shutil.which("node") and JS_PACKAGES.is_dir()),
-    reason="needs Node.js and the full repository",
+    not os.environ.get("CI") and not (shutil.which("node") and JS_INSTALLED),
+    reason="needs Node.js, the full repository and npm install",
 )
 
 
@@ -55,12 +56,60 @@ def make_places(rng):
     return list(dict.fromkeys(out))
 
 
+def make_amounts(rng):
+    out = [*range(101), 0.5, 0.01, 0.001, 0.005, 1.005, 1.995, 0.995, 99.995, 999.5, 99999.999]
+    out += [999, 1000, 99999, 100000, 9999999, 10**7, 10**9, 10**12, 10**14, 10**7 + 1, 0.1 + 0.2]
+    # Above this, JavaScript shows float noise in the third decimal and Python does not.
+    for digits in range(1, 13):
+        for decimals in (0, 1, 2, 3, 4):
+            out += [round(rng.random() * 10**digits, decimals) for _ in range(12)]
+    return [*out, *(-n for n in out)]
+
+
+def make_texts(rng, amounts):
+    out = ["", "-", ".", "()", "abc", "1.2.3", "5.", ".5", "+5", "--5", "-(5)", "(-5)", "1e5", "12 34"]
+    out += ["৳১২,৩৪৫", "Tk. 1,000", "tk1000", "BDT 2,500.75", "১,০০০ টাকা", "5,000/-", "5,000/- ", "/-"]
+    out += ["100 Taka", "TAKA 5", "Infinity", "NaN", "٥٠٠", "½", "1\u00a0000", "1_000", "5 taka only"]
+    for amount in rng.sample(amounts, 400):
+        out.append(taka.format(amount, bangla=rng.random() < 0.5, space=rng.random() < 0.5))
+        out.append(rng.choice(["Tk ", "tk.", "BDT", "", "("]) + str(amount) + rng.choice(["", "/-", " টাকা", ")"]))
+    return out
+
+
+CALLS = [
+    ("taka_format", {"amount": 1234567.5}),
+    ("taka_format", {"amount": "৳১২,৩৪৫", "bangla": True, "decimals": 0}),
+    ("taka_format", {"amount": -950, "symbol": "Tk "}),
+    ("taka_format", {"amount": 5, "symbol": False}),
+    ("taka_format", {"amount": 5, "decimals": -1}),
+    ("taka_format", {"amount": "abc"}),
+    ("taka_format", {}),
+    ("taka_in_words", {"amount": 1234567.5}),
+    ("taka_in_words", {"amount": "৳4,50,000", "lang": "bn", "only": True}),
+    ("taka_in_words", {"amount": 5, "lang": "fr"}),
+    ("phone_validate", {"phone": "+880 1712-345678"}),
+    ("phone_validate", {"phone": "01212345678"}),
+    ("phone_validate", {"phone": "12345"}),
+    ("geo_lookup", {"query": "Comilla"}),
+    ("geo_lookup", {"query": "Shylet"}),
+    ("geo_lookup", {"query": "ময়মনসিংহ"}),
+    ("geo_lookup", {"query": "pur"}),
+    ("geo_lookup", {"query": "Atlantis"}),
+    ("geo_list_districts", {}),
+    ("geo_list_districts", {"division": "চট্টগ্রাম"}),
+    ("geo_list_districts", {"division": "nowhere"}),
+    ("no_such_tool", {}),
+]
+
+
 def test_same_answers():
     rng = random.Random(880)
-    phones, places = make_phones(rng), make_places(rng)
+    phones, places, amounts = make_phones(rng), make_places(rng), make_amounts(rng)
+    texts = make_texts(rng, amounts)
+    inputs = {"phones": phones, "places": places, "amounts": amounts, "texts": texts, "calls": CALLS}
     run = subprocess.run(
         ["node", str(SCRIPT)],
-        input=json.dumps({"phones": phones, "places": places}),
+        input=json.dumps(inputs),
         capture_output=True,
         encoding="utf-8",
         check=True,
@@ -91,6 +140,32 @@ def test_same_answers():
         ]
         assert actual == expected, repr(value)
 
+    for value, expected in zip(amounts, js["amounts"], strict=True):
+        actual = [
+            taka.format(value),
+            taka.format(value, bangla=True, decimals=1, symbol="Tk", space=True),
+            taka.format(value, symbol=False, decimals=0),
+            taka.format_number(value),
+            taka.format_number(value, decimals=3),
+            taka.number_to_words(value),
+            taka.number_to_words(value, lang="bn"),
+            taka.in_words(value),
+            taka.in_words(value, lang="bn", only=True),
+            taka.compact(value),
+            taka.compact(value, lang="bn", max_decimals=0),
+        ]
+        assert actual == expected, value
+
+    for value, expected in zip(texts, js["texts"], strict=True):
+        actual = taka.parse(value)
+        assert (actual if actual is None else float(actual)) == expected, repr(value)
+
+    for (name, arguments), (is_error, content) in zip(CALLS, js["calls"], strict=True):
+        actual = call_tool(name, arguments)
+        assert actual.get("isError", False) == is_error, (name, arguments)
+        assert actual.get("structuredContent") == content, (name, arguments)
+
+    assert js["tools"] == TOOLS
     assert [[d.id, d.name, d.bn, list(d.aliases)] for d in geo.divisions()] == js["divisions"]
     assert [
         [d.id, d.name, d.bn, d.division_id, list(d.aliases)] for d in geo.districts()

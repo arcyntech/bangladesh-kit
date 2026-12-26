@@ -13,7 +13,7 @@ npm test           # runs every package's tests
 
 Node 20 or newer is required. There is no build step: each library ships hand-written CommonJS (`index.cjs`), a thin ESM wrapper (`index.mjs`) and hand-written types.
 
-The Python package is in `python/`. It needs [uv](https://docs.astral.sh/uv/):
+The Python package is in `python/`. It needs [uv](https://docs.astral.sh/uv/), and `npm install` from the step above:
 
 ```bash
 cd python
@@ -30,16 +30,16 @@ packages/
   bangladesh-geo/   divisions and districts
   bangladesh-mcp/   MCP server built on the three libraries
   bangladesh-kit/   all three libraries in one install
-python/             phone numbers and districts for Python
+python/             the same tools for Python, in one package
 scripts/            the release command
 ```
 
 ## Ground rules
 
-- **Zero runtime dependencies** for `bd-taka`, `bd-phone`, `bangladesh-geo` and the Python package. Only `bangladesh-mcp` may depend on other packages.
+- **Zero runtime dependencies** for `bd-taka`, `bd-phone`, `bangladesh-geo` and the Python package. Only `bangladesh-mcp` and the optional `mcp` extra in Python may depend on other packages.
 - **Tests with every change.** We use the built-in `node:test` runner, and pytest for Python. Cover edge cases (0, negatives, very large numbers, Bangla digits, malformed input).
 - **Keep the types in sync.** If you change the public API, update `index.d.mts` (ESM) and `index.d.ts` / `index.d.cts` (CommonJS, identical files — a test checks this).
-- **Keep JavaScript and Python the same.** If you change `bd-phone` or `bangladesh-geo`, change `python/` too. After editing `packages/bangladesh-geo/data.cjs`, run `node python/scripts/sync_geo_data.mjs`. A test fails if the two differ.
+- **Keep JavaScript and Python the same.** If you change what a JavaScript package does, change `python/` too. After editing place names, Bangla number words or MCP tool descriptions, run `node python/scripts/sync_data.mjs`. A test fails if the two differ.
 - **Cite sources for data.** Bangla number words, place names and operator prefixes must be backed by a reliable source (government sites, BBS, BTRC, a standard dictionary). Link it in the PR.
 - **Keep it small.** These are building blocks. Prefer a focused function with clear options over a framework.
 

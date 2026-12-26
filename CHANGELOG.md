@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### bangladesh-kit for Python
+- `taka`: lakh/crore formatting, parsing, amounts in words in English and Bangla, and the compact form. Same answers as `bd-taka`, and `Decimal` amounts stay exact.
+- `bangladesh-mcp`: the MCP server, with the same five tools as the npm package. Install it with the `mcp` extra (Python 3.11+). The rest of the package still has zero dependencies.
+
+### npm packages
+- No changes. The version moves together with the Python package.
+
 ## [0.2.0] — 2026-12-26
 
 ### bangladesh-kit for Python

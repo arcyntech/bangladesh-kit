@@ -2,8 +2,10 @@
 import { readFileSync } from 'node:fs';
 import phone from '../../packages/bd-phone/index.cjs';
 import geo from '../../packages/bangladesh-geo/index.cjs';
+import taka from '../../packages/bd-taka/index.cjs';
+import { callTool, tools } from '../../packages/bangladesh-mcp/src/tools.mjs';
 
-const { phones, places } = JSON.parse(readFileSync(0, 'utf8'));
+const { phones, places, amounts, texts, calls } = JSON.parse(readFileSync(0, 'utf8'));
 const id = (x) => x && x.id;
 
 process.stdout.write(
@@ -23,6 +25,25 @@ process.stdout.write(
       id(geo.divisionOf(p)),
       geo.search(p, { limit: 100 }).map((r) => [r.type, r.score, r.item.id]),
     ]),
+    amounts: amounts.map((a) => [
+      taka.formatTaka(a),
+      taka.formatTaka(a, { bangla: true, decimals: 1, symbol: 'Tk', space: true }),
+      taka.formatTaka(a, { symbol: false, decimals: 0 }),
+      taka.formatNumber(a),
+      taka.formatNumber(a, { decimals: 3 }),
+      taka.numberToWords(a),
+      taka.numberToWords(a, { lang: 'bn' }),
+      taka.takaInWords(a),
+      taka.takaInWords(a, { lang: 'bn', only: true }),
+      taka.compact(a),
+      taka.compact(a, { lang: 'bn', maxDecimals: 0 }),
+    ]),
+    texts: texts.map((t) => taka.parseTaka(t)), // NaN becomes null
+    calls: calls.map(([name, args]) => {
+      const result = callTool(name, args);
+      return [Boolean(result.isError), result.structuredContent ?? null];
+    }),
+    tools: tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
     divisions: geo.divisions().map((d) => [d.id, d.name, d.bn, d.aliases]),
     districts: geo.districts().map((d) => [d.id, d.name, d.bn, d.divisionId, d.aliases]),
   }),

@@ -9,6 +9,7 @@ Small, tested, zero-dependency building blocks, plus an MCP server so AI assista
 [![CI](https://github.com/arcyntech/bangladesh-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/arcyntech/bangladesh-kit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![bangladesh-kit](https://img.shields.io/npm/v/bangladesh-kit?label=bangladesh-kit&color=062a42)](https://www.npmjs.com/package/bangladesh-kit)
+[![PyPI](https://img.shields.io/pypi/v/bangladesh-kit?label=PyPI&color=3775a9)](https://pypi.org/project/bangladesh-kit/)
 [![bd-taka](https://img.shields.io/npm/v/bd-taka?label=bd-taka&color=006a4e)](https://www.npmjs.com/package/bd-taka)
 [![bd-phone](https://img.shields.io/npm/v/bd-phone?label=bd-phone&color=006a4e)](https://www.npmjs.com/package/bd-phone)
 [![bangladesh-geo](https://img.shields.io/npm/v/bangladesh-geo?label=bangladesh-geo&color=006a4e)](https://www.npmjs.com/package/bangladesh-geo)
@@ -29,7 +30,7 @@ Small, tested, zero-dependency building blocks, plus an MCP server so AI assista
 | [`bd-phone`](./packages/bd-phone) | Normalize `+880` / `880` / `01…` numbers, validate, detect operator, E.164, pretty format, masking | 0 |
 | [`bangladesh-geo`](./packages/bangladesh-geo) | All **8 divisions and 64 districts** in English & বাংলা, old spellings, fuzzy lookup, search | 0 |
 | [`bangladesh-mcp`](./packages/bangladesh-mcp) | **MCP server** exposing all of the above to Claude and other AI clients | MCP SDK |
-| [`bangladesh-kit` for Python](./python) | Phone numbers, divisions and districts for **Python 3.10+**, with the same answers as `bd-phone` and `bangladesh-geo` | 0 |
+| [`bangladesh-kit` for Python](./python) | All of the above for **Python 3.10+** in one package, with the same answers. `pip install bangladesh-kit` | 0 |
 
 Every JavaScript library ships **ESM + CommonJS + TypeScript types**, runs on Node 20+, Bun and Deno (and in the browser through any bundler), and has no runtime dependencies.
 
@@ -69,6 +70,8 @@ districts('mymensingh').map(d => d.name); // ["Jamalpur", "Mymensingh", "Netroko
 ```bash
 claude mcp add bangladesh -- npx -y bangladesh-mcp
 ```
+
+Or with Python: `claude mcp add bangladesh -- uvx --from "bangladesh-kit[mcp]" bangladesh-mcp`
 
 Then ask: *"Write ৳4,50,000 in Bangla words for a cheque"*, *"Which operator is 01912-345678?"* or *"List the districts of Sylhet division in Bangla"*. See [`bangladesh-mcp`](./packages/bangladesh-mcp) for Claude Desktop and other clients.
 
