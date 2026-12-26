@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-26
+
 ### bangladesh-kit for Python
 - `taka`: lakh/crore formatting, parsing, amounts in words in English and Bangla, and the compact form. Same answers as `bd-taka`, and `Decimal` amounts stay exact.
 - `bangladesh-mcp`: the MCP server, with the same five tools as the npm package. Install it with the `mcp` extra (Python 3.11+). The rest of the package still has zero dependencies.
@@ -43,5 +45,6 @@ First public release.
 ### bangladesh-mcp 0.1.0
 - MCP stdio server with tools `taka_format`, `taka_in_words`, `phone_validate`, `geo_lookup`, `geo_list_districts`.
 
+[0.3.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.3.0
 [0.2.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.2.0
 [0.1.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.1.0
