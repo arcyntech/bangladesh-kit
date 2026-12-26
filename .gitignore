@@ -10,3 +10,7 @@ Thumbs.db
 .env.*
 .idea/
 .vscode/
+__pycache__/
+.venv/
+dist/
+uv.lock

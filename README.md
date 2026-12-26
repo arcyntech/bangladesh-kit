@@ -29,8 +29,9 @@ Small, tested, zero-dependency building blocks, plus an MCP server so AI assista
 | [`bd-phone`](./packages/bd-phone) | Normalize `+880` / `880` / `01…` numbers, validate, detect operator, E.164, pretty format, masking | 0 |
 | [`bangladesh-geo`](./packages/bangladesh-geo) | All **8 divisions and 64 districts** in English & বাংলা, old spellings, fuzzy lookup, search | 0 |
 | [`bangladesh-mcp`](./packages/bangladesh-mcp) | **MCP server** exposing all of the above to Claude and other AI clients | MCP SDK |
+| [`bangladesh-kit` for Python](./python) | Phone numbers, divisions and districts for **Python 3.10+**, with the same answers as `bd-phone` and `bangladesh-geo` | 0 |
 
-Every library ships **ESM + CommonJS + TypeScript types**, runs on Node 20+, Bun and Deno (and in the browser through any bundler), and has no runtime dependencies.
+Every JavaScript library ships **ESM + CommonJS + TypeScript types**, runs on Node 20+, Bun and Deno (and in the browser through any bundler), and has no runtime dependencies.
 
 ## Quick look
 

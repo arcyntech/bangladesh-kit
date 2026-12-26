@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bangladesh-kit"
+version = "0.1.0"
+description = "Bangladeshi mobile numbers and districts for Python: normalize, validate, detect operator, and match English or Bangla district names. Zero dependencies."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Arcyn Tech", email = "contact@arcyntech.com" }]
+keywords = ["bangladesh", "phone", "msisdn", "e164", "district", "zila", "bangla", "bengali", "address"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Natural Language :: Bengali",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/arcyntech/bangladesh-kit/tree/main/python#readme"
+Repository = "https://github.com/arcyntech/bangladesh-kit"
+Issues = "https://github.com/arcyntech/bangladesh-kit/issues"
+
+[dependency-groups]
+dev = ["pytest>=8", "mypy>=1.11"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bangladesh_kit"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
