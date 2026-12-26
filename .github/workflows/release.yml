@@ -1,28 +1,82 @@
 name: Release
 
+# Started by the tag that "npm run release" pushes. If one registry fails, fix the
+# cause and use "Re-run failed jobs": whatever is already published is skipped.
+#
+# There are no stored tokens. npm and PyPI trust this file by its name, so renaming
+# it means updating the trusted publisher on PyPI and on all five npm packages.
+
 on:
   push:
     tags: ['v*']
 
 permissions:
   contents: read
-  id-token: write # npm provenance
 
 jobs:
-  publish:
+  check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org
-          cache: npm
+          node-version: 24
+          package-manager-cache: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: false
+      - name: Check that the tag matches the version
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
       - run: npm ci
-      - run: npm test
-      # Workspaces publish in the order listed in the root package.json,
-      # so the libraries go out before bangladesh-mcp, which depends on them.
-      - name: Publish all workspaces
-        run: npm publish --workspaces --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - run: npm test # also fails if the npm and Python versions differ
+      - run: uv run pytest
+        working-directory: python
+      - run: uv run mypy
+        working-directory: python
+      - run: uv build
+        working-directory: python
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-dist
+          path: python/dist/
+          if-no-files-found: error
+
+  npm:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      # The order comes from "workspaces" in package.json: the libraries go out
+      # before bangladesh-mcp and bangladesh-kit, which depend on them.
+      - name: Publish to npm
+        run: |
+          for dir in $(node -p "require('./package.json').workspaces.join(' ')"); do
+            package=$(node -p "const p = require('./$dir/package.json'); p.name + '@' + p.version")
+            if [ -n "$(npm view "$package" version 2>/dev/null)" ]; then
+              echo "$package is already on npm"
+            else
+              npm publish "./$dir" --access public
+            fi
+          done
+
+  pypi:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
+        with:
+          skip-existing: true # makes a re-run safe

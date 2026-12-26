@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the packages use [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### bangladesh-kit for Python
+- First Python release: `phone` and `geo`, with the same answers as `bd-phone` and `bangladesh-geo`. Python 3.10+, typed, zero dependencies.
+
+### bangladesh-geo
+- Informal Banglish spellings people type now work as aliases: `Chatgaon` for Chattogram, `Shylet` and `Silet` for Sylhet, and `Joshor` for Jashore. These are not official names.
+
+### All packages
+- The npm packages and the Python package now share one version number and are released together.
+
 ## [0.1.0] — 2026-12-06
 
 First public release.
