@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/arcyntech/bangladesh-kit/blob/main/LICENSE)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](./package.json)
 
-Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit). Zero dependencies, ESM + CommonJS, TypeScript types included, Node 18+.
+Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit), which installs Taka, phone numbers and places together. Zero dependencies, ESM + CommonJS, TypeScript types included, Node 20+.
 
 ```bash
 npm install bd-phone
@@ -57,6 +57,10 @@ All functions accept strings (and safe-integer numbers) and never throw on bad i
 > **Mobile Number Portability.** Since 2018 Bangladeshi subscribers can keep their number when they switch operator. `operator()` tells you who the prefix was allocated to, not a live network lookup. Use it for display hints and analytics, not for routing payments or SMS.
 
 Landlines and short codes are out of scope.
+
+## Python
+
+The same package is on [PyPI](https://pypi.org/project/bd-phone/) and gives the same answers: `pip install bd-phone`. It also has a validator for Django and Django REST Framework.
 
 ## License
 

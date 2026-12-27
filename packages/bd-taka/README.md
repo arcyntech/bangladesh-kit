@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/arcyntech/bangladesh-kit/blob/main/LICENSE)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](./package.json)
 
-Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit). Zero dependencies, ESM + CommonJS, TypeScript types included, Node 18+.
+Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit), which installs Taka, phone numbers and places together. Zero dependencies, ESM + CommonJS, TypeScript types included, Node 20+.
 
 ```bash
 npm install bd-taka
@@ -56,6 +56,10 @@ compact(1250000, { lang: 'bn' });               // "১২.৫ লক্ষ"
 - **Zero and negatives**: `takaInWords(0)` → `"Zero Taka"`, `takaInWords(-5)` → `"Minus Five Taka"` (`"ঋণাত্মক পাঁচ টাকা"`), `takaInWords(0.5)` → `"Fifty Paisa"`.
 - **Bangla words 0–99** are irregular and come from a complete hand-checked table (ঊনত্রিশ, সাঁইত্রিশ, বিয়াল্লিশ, ঊনআশি, অষ্টাশি, নিরানব্বই …). Hundreds use the `শত` form (`পাঁচশত`). Output is Unicode NFC.
 - Invalid numeric input (`NaN`, `Infinity`, non-numbers) throws a `TypeError`.
+
+## Python
+
+The same package is on [PyPI](https://pypi.org/project/bd-taka/) and gives the same answers: `pip install bd-taka`.
 
 ## License
 

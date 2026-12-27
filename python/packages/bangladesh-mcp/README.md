@@ -1,5 +1,8 @@
 # bangladesh-mcp for Python
 
+[![PyPI](https://img.shields.io/pypi/v/bangladesh-mcp?color=3775a9)](https://pypi.org/project/bangladesh-mcp/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/arcyntech/bangladesh-kit/blob/main/LICENSE)
+
 An MCP server that gives Claude and other AI assistants eight tools for Bangladesh: format Taka, write an amount in words in English or Bangla, check a mobile number, look up a district, upazila, thana or postcode, and list the places in a division or district.
 
 It runs on your computer, makes no network requests and needs no API key. It has the same tools and answers as the [`bangladesh-mcp` npm package](https://www.npmjs.com/package/bangladesh-mcp), so pick whichever you already have the tools for: this one needs [uv](https://docs.astral.sh/uv/) and Python 3.11+, the other needs Node.js.
@@ -51,6 +54,12 @@ Results are returned as JSON text (and as `structuredContent`). Bad input return
 - "List all districts of Rajshahi division in Bangla."
 - "Which district is Monohorgonj upazila in?"
 - "What is the postcode of Savar?"
+
+## Notes
+
+- The operator comes from the prefix. People can keep their number when they switch operator.
+- Where the place names and postcodes come from is described in [bangladesh-geo](https://github.com/arcyntech/bangladesh-kit/tree/main/python/packages/bangladesh-geo#data).
+- To use the same functions in your own Python code, install [`bangladesh-kit`](https://pypi.org/project/bangladesh-kit/).
 
 Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit).
 

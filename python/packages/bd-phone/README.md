@@ -1,5 +1,8 @@
 # bd-phone for Python
 
+[![PyPI](https://img.shields.io/pypi/v/bd-phone?color=3775a9)](https://pypi.org/project/bd-phone/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/arcyntech/bangladesh-kit/blob/main/LICENSE)
+
 Bangladeshi mobile numbers: clean them up, validate them, find the operator and format them.
 
 Zero dependencies, fully typed, Python 3.10+. Gives the same answers as the [`bd-phone` npm package](https://www.npmjs.com/package/bd-phone); a test compares the two.
@@ -36,6 +39,20 @@ Bad input returns `None` or `False`. Only an invalid option raises `ValueError`.
 
 Landlines are not included yet.
 
+## Functions
+
+| Function | Returns | Notes |
+| --- | --- | --- |
+| `normalize(value)` | `str` or `None` | The 11-digit form, `01XXXXXXXXX`. Accepts `+880`, `880`, `00880`, a missing first `0`, spaces, dashes and Bangla digits. |
+| `is_valid(value)` | `bool` | `True` for 013 to 019. |
+| `to_e164(value)` | `str` or `None` | `+8801XXXXXXXXX`. |
+| `operator(value)` | `str` or `None` | Grameenphone (013, 017), Banglalink (014, 019), Teletalk (015) or Robi (016, 018). |
+| `format(value)` | `str` or `None` | Option: `style` (`"local"` or `"international"`). |
+| `mask(value)` | `str` or `None` | Options: `visible_start` (3), `visible_end` (3), `char` (`"*"`). |
+| `parse(value)` | `ParsedPhone` | All of the above at once. |
+
+Options are keyword arguments.
+
 ## Django and REST Framework
 
 `validate_phone` works on model fields, form fields and serializer fields. Django is not installed with this package; the validator uses the one in your project.
@@ -71,7 +88,7 @@ class CustomerSerializer(serializers.ModelSerializer):
     phone = PhoneField(validators=[UniqueValidator(Customer.objects.all())])
 ```
 
-Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit). To get Taka, phone numbers and districts together, use `pip install bangladesh-kit`.
+Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit). To get Taka, phone numbers and places together, use `pip install bangladesh-kit`.
 
 ## License
 

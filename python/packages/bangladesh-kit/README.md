@@ -1,5 +1,8 @@
 # bangladesh-kit for Python
 
+[![PyPI](https://img.shields.io/pypi/v/bangladesh-kit?color=3775a9)](https://pypi.org/project/bangladesh-kit/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/arcyntech/bangladesh-kit/blob/main/LICENSE)
+
 Taka amounts, mobile numbers, place names and postcodes for Bangladeshi software. Clean up whatever people type, and get one consistent value to store.
 
 No dependencies outside this project, fully typed, Python 3.10+. Gives the same answers as the [JavaScript packages](https://github.com/arcyntech/bangladesh-kit); a test compares the two.

@@ -1,5 +1,8 @@
 # bd-taka for Python
 
+[![PyPI](https://img.shields.io/pypi/v/bd-taka?color=3775a9)](https://pypi.org/project/bd-taka/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/arcyntech/bangladesh-kit/blob/main/LICENSE)
+
 Bangladeshi Taka: lakh and crore commas, Bangla digits, reading amounts people type, and amounts in words in English and Bangla.
 
 Zero dependencies, fully typed, Python 3.10+. Gives the same answers as the [`bd-taka` npm package](https://www.npmjs.com/package/bd-taka); a test compares the two.
@@ -36,7 +39,21 @@ Amounts can be `int`, `float` or `Decimal`. `parse` returns a `Decimal`, so no p
 
 `parse` returns `None` for text it cannot read. The other functions raise `TypeError` or `ValueError`, so a bad amount never ends up on an invoice.
 
-Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit). To get Taka, phone numbers and districts together, use `pip install bangladesh-kit`.
+## Functions
+
+| Function | Returns | Notes |
+| --- | --- | --- |
+| `format(amount)` | `str` | Options: `symbol` (`True` for ৳, `False` for none, or your own text such as `"Tk"`), `decimals` (2), `bangla`, `space`. |
+| `format_number(amount)` | `str` | Lakh and crore commas without a symbol. Options: `decimals` (0), `bangla`. |
+| `parse(value)` | `Decimal` or `None` | Reads English and Bangla digits, `৳`, `Tk`, `BDT`, `টাকা`, commas, a trailing `/-`, and minus or `( )` for negative amounts. |
+| `in_words(amount)` | `str` | Taka and paisa in words. Options: `lang` (`"en"` or `"bn"`), `only` (adds "Only" or "মাত্র"). |
+| `number_to_words(number)` | `str` | Whole numbers, without "Taka". Option: `lang`. |
+| `compact(amount)` | `str` | Thousand, Lakh or Crore. Options: `lang`, `max_decimals` (2). |
+| `to_bangla_digits(value)`, `to_english_digits(value)` | `str` | Changes the digits and keeps everything else. |
+
+Options are keyword arguments.
+
+Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit). To get Taka, phone numbers and places together, use `pip install bangladesh-kit`.
 
 ## License
 

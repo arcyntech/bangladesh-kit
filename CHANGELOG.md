@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### All packages
+- Fuller READMEs on npm and PyPI. `bangladesh-kit` on npm now covers every part of the package, the Python READMEs list every function with its options, and each README links to the same package in the other language.
+- The code has not changed.
+
 ## [0.6.0] — 2026-12-27
 
 ### bangladesh-geo (JavaScript and Python)

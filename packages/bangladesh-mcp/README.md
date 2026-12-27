@@ -78,6 +78,10 @@ const server = createServer(); // connect to any MCP transport
 - Where the place names and postcodes come from is described in [bangladesh-geo](https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bangladesh-geo#data).
 - Requires Node 20+.
 
+## Python
+
+If you have Python but not Node.js, the same server is on [PyPI](https://pypi.org/project/bangladesh-mcp/): `claude mcp add bangladesh -- uvx bangladesh-mcp`. It needs [uv](https://docs.astral.sh/uv/) and Python 3.11+.
+
 ## License
 
 MIT © 2026 [Arcyn Tech](https://arcyntech.com)

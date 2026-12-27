@@ -1,39 +1,122 @@
 # bangladesh-kit
 
-**Everything for Bangladeshi software in one install.** Taka (৳) formatting and amount in words, +880 phone validation and operator detection, divisions, districts, upazilas, thanas and postcodes.
+**Building blocks for Bangladeshi software in one install**: Taka amounts, mobile numbers, place names and postcodes. Clean up whatever people type, and get one consistent value to store.
+
+[![npm](https://img.shields.io/npm/v/bangladesh-kit?color=062a42)](https://www.npmjs.com/package/bangladesh-kit)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/arcyntech/bangladesh-kit/blob/main/LICENSE)
+
+No dependencies outside this project, ESM + CommonJS, TypeScript types included, Node 20+.
+
+## Install
 
 ```bash
 npm install bangladesh-kit
 ```
 
+This installs three small packages. If you only need one, install that one instead:
+
+| Package | What it does |
+| --- | --- |
+| [`bd-taka`](https://www.npmjs.com/package/bd-taka) | Taka formatting, parsing and amounts in words |
+| [`bd-phone`](https://www.npmjs.com/package/bd-phone) | Mobile numbers |
+| [`bangladesh-geo`](https://www.npmjs.com/package/bangladesh-geo) | Divisions, districts, upazilas, thanas and postcodes |
+
+Each package's README has the full list of its functions and options.
+
+## Taka
+
 ```js
-import { formatTaka, takaInWords, isValid, operator, findDistrict } from 'bangladesh-kit';
+import { formatTaka, parseTaka, takaInWords, compact, toBanglaDigits } from 'bangladesh-kit';
 
-formatTaka(1234567);          // '৳12,34,567.00'
-takaInWords(1500);           // English words; pass { lang: "bn" } for বাংলা
-isValid('01712345678');       // true
-operator('01712345678');      // 'Grameenphone'
-findDistrict('Sylhet');
-
-// or by area
-import { taka, phone, geo } from 'bangladesh-kit';
-geo.districts().length;       // 64
-
-// upazilas, thanas and postcodes have their own entry points
-import { findUpazila } from 'bangladesh-kit/areas';
-import { findPostcode } from 'bangladesh-kit/postcodes';
-findUpazila('Shavar').id;     // 'dhaka-savar'
-findPostcode(1340).office;    // 'Savar'
+formatTaka(1234567.5);                    // "৳12,34,567.50"
+formatTaka(1234567.5, { bangla: true });  // "৳১২,৩৪,৫৬৭.৫০"
+parseTaka('৳১২,৩৪৫');                     // 12345
+takaInWords(1500);                        // "One Thousand Five Hundred Taka"
+takaInWords(500, { lang: 'bn', only: true }); // "পাঁচশত টাকা মাত্র"
+compact(1250000);                         // "12.5 Lakh"
+toBanglaDigits('2026');                   // "২০২৬"
 ```
 
-Works with `import` and `require`, ships TypeScript types, no runtime dependencies beyond its own three libraries:
+`parseTaka` returns `NaN` for text it cannot read.
 
-| Library | What it does |
-| --- | --- |
-| [`bd-taka`](https://www.npmjs.com/package/bd-taka) | ৳ formatting with lakh/crore grouping, Bangla digits, parsing, amount in words |
-| [`bd-phone`](https://www.npmjs.com/package/bd-phone) | Normalise, validate and format +880 numbers, detect the operator |
-| [`bangladesh-geo`](https://www.npmjs.com/package/bangladesh-geo) | Divisions, districts, upazilas, thanas and postcodes in English and Bangla, search and lookup |
+## Phone numbers
 
-Need only one part? Install that library on its own.
+```js
+import { normalize, isValid, toE164, operator, maskPhone } from 'bangladesh-kit';
 
-MIT © [Arcyn Tech](https://arcyntech.com)
+normalize('+880 1712-345678');  // "01712345678"
+normalize('০১৭১২৩৪৫৬৭৮');       // "01712345678"
+isValid('01212345678');         // false, no operator uses 012
+toE164('01712-345678');         // "+8801712345678"
+operator('01812345678');        // "Robi"
+maskPhone('01712345678');       // "017*****678"
+```
+
+`operator` tells you who the prefix was first given to. People can keep their number when they switch operator, so don't route SMS or payments by it.
+
+## Districts
+
+```js
+import { findDistrict, districts, divisionOf } from 'bangladesh-kit';
+
+findDistrict('Comilla').id;       // "cumilla"
+findDistrict('কুমিল্লা').id;        // "cumilla"
+divisionOf('Jamalpur').name;      // "Mymensingh"
+districts('Sylhet').map(d => d.name); // ["Habiganj", "Moulvibazar", "Sunamganj", "Sylhet"]
+```
+
+Store the `id`. It stays the same whichever spelling the customer used.
+
+## Upazilas, thanas and postcodes
+
+They have their own entry points, so a page that does not need them stays small.
+
+```js
+import { upazilas, findUpazila, findThana } from 'bangladesh-kit/areas';
+import { findPostcode, searchPostcodes } from 'bangladesh-kit/postcodes';
+
+upazilas('Gazipur').map(u => u.name); // ["Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur"]
+findUpazila('Shavar').id;             // "dhaka-savar"
+findUpazila('Kaliganj');              // null, four districts have one
+findUpazila('Kaliganj, Gazipur').id;  // "gazipur-kaliganj"
+findThana('Danmondi').name;           // "Dhanmondi"
+
+findPostcode('Dhaka-১৩৪০').office;    // "Savar"
+searchPostcodes('Gulsan')[0].code;    // "1212"
+```
+
+Where the data comes from, and what is checked, is described in the [`bangladesh-geo` README](https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bangladesh-geo#data).
+
+## One import for each area
+
+If names like `format` or `search` are too general for your code, import the packages as objects:
+
+```js
+import { taka, phone, geo } from 'bangladesh-kit';
+
+taka.formatTaka(950);          // "৳950.00"
+phone.format('8801712345678'); // "01712-345678"
+geo.districts().length;        // 64
+```
+
+With CommonJS: `const { taka, phone, geo } = require('bangladesh-kit');`
+
+## MCP server for AI assistants
+
+[`bangladesh-mcp`](https://www.npmjs.com/package/bangladesh-mcp) gives Claude and other AI clients the same functions as tools:
+
+```bash
+claude mcp add bangladesh -- npx -y bangladesh-mcp
+```
+
+## Python
+
+The same package is on [PyPI](https://pypi.org/project/bangladesh-kit/) and gives the same answers: `pip install bangladesh-kit`.
+
+## Not included yet
+
+Unions and landlines. If you need one of these, [open an issue](https://github.com/arcyntech/bangladesh-kit/issues).
+
+## License
+
+MIT © 2026 [Arcyn Tech](https://arcyntech.com)
