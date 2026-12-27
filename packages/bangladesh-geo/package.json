@@ -1,11 +1,14 @@
 {
   "name": "bangladesh-geo",
   "version": "0.5.0",
-  "description": "Bangladesh divisions and all 64 districts with English and Bangla names, division mapping, fuzzy lookup and search. Zero dependencies.",
+  "description": "Bangladesh divisions, districts, upazilas, thanas and postcodes with English and Bangla names, tolerant lookup and search. Zero dependencies.",
   "keywords": [
     "bangladesh",
     "geo",
     "districts",
+    "upazila",
+    "thana",
+    "postcode",
     "divisions",
     "zila",
     "bangla",
@@ -39,6 +42,26 @@
         "default": "./index.cjs"
       }
     },
+    "./areas": {
+      "import": {
+        "types": "./areas.d.mts",
+        "default": "./areas.mjs"
+      },
+      "require": {
+        "types": "./areas.d.cts",
+        "default": "./areas.cjs"
+      }
+    },
+    "./postcodes": {
+      "import": {
+        "types": "./postcodes.d.mts",
+        "default": "./postcodes.mjs"
+      },
+      "require": {
+        "types": "./postcodes.d.cts",
+        "default": "./postcodes.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -47,14 +70,27 @@
     "index.mjs",
     "index.d.ts",
     "index.d.cts",
-    "index.d.mts"
+    "index.d.mts",
+    "areas.cjs",
+    "areas.mjs",
+    "areas.d.ts",
+    "areas.d.cts",
+    "areas.d.mts",
+    "areas-data.cjs",
+    "postcodes.cjs",
+    "postcodes.mjs",
+    "postcodes.d.ts",
+    "postcodes.d.cts",
+    "postcodes.d.mts",
+    "postcodes-data.cjs",
+    "match.cjs"
   ],
   "sideEffects": false,
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test test/geo.test.mjs"
+    "test": "node --test test/geo.test.mjs test/areas.test.mjs"
   },
   "publishConfig": {
     "access": "public"

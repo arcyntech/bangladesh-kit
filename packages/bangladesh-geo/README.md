@@ -1,12 +1,12 @@
 # bangladesh-geo
 
-**Bangladesh divisions and districts for JavaScript** — all 8 divisions and 64 districts with English and বাংলা names, division mapping, old spellings, tolerant lookup and search.
+**Bangladesh places for JavaScript**: 8 divisions, 64 districts, 503 upazilas, 638 thanas and 1,348 postcodes, with English and বাংলা names, old spellings, tolerant lookup and search.
 
 [![npm](https://img.shields.io/npm/v/bangladesh-geo?color=006a4e)](https://www.npmjs.com/package/bangladesh-geo)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/arcyntech/bangladesh-kit/blob/main/LICENSE)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](./package.json)
 
-Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit). Zero dependencies, ESM + CommonJS, TypeScript types included, Node 18+.
+Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit). Zero dependencies, ESM + CommonJS, TypeScript types included, Node 20+.
 
 ```bash
 npm install bangladesh-geo
@@ -32,6 +32,36 @@ search('pur').map(r => r.item.name);     // ["Rangpur" (division), "Chandpur", "
 
 Perfect for address forms: populate a division `<select>`, then `districts(divisionId)` for the second one, with `bn` for Bangla UI.
 
+### Upazilas and thanas
+
+They have their own entry point, so a page that only needs districts stays small.
+
+```js
+import { upazilas, thanas, findUpazila, findThana, searchAreas } from 'bangladesh-geo/areas';
+
+upazilas('Gazipur').map(u => u.name);     // ["Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur"]
+
+findUpazila('Shavar').id;                 // "dhaka-savar"
+findUpazila('Monohorgonj').name;          // "Manoharganj"
+findUpazila('সাভার উপজেলা').id;            // "dhaka-savar"
+findThana('Danmondi');
+// { id: 'dhaka-dhanmondi', name: 'Dhanmondi', bn: 'ধানমন্ডি', districtId: 'dhaka', upazilaId: null, metro: 'DMP', aliases: [] }
+
+findUpazila('Kaliganj');                  // null, four districts have one
+findUpazila('Kaliganj', { district: 'Gazipur' }).id; // "gazipur-kaliganj"
+findUpazila('Kaliganj, Gazipur').id;      // "gazipur-kaliganj"
+```
+
+### Postcodes
+
+```js
+import { postcodes, findPostcode, searchPostcodes } from 'bangladesh-geo/postcodes';
+
+findPostcode('Dhaka-১৩৪০');               // { code: '1340', office: 'Savar', bn: 'সাভার', districtId: 'dhaka' }
+searchPostcodes('Gulsan')[0].code;        // "1212"
+postcodes('Sylhet').length;               // 54
+```
+
 ## API
 
 | Function | Returns | Notes |
@@ -43,9 +73,30 @@ Perfect for address forms: populate a division `<select>`, then `districts(divis
 | `divisionOf(district)` | `Division \| null` | Accepts a `District` or a query string. |
 | `search(query, { limit = 20 }?)` | `SearchResult[]` | `{ type: 'division' \| 'district', score, item }`, ranked exact → prefix → substring, divisions first on ties. |
 
+From `bangladesh-geo/areas`. `district` is an id, an English or Bangla name, or a `District`:
+
+| Function | Returns | Notes |
+| --- | --- | --- |
+| `upazilas(district?)` | `Upazila[]` | All 503, or those of a district. Unknown district → `RangeError`. |
+| `thanas(district?)` | `Thana[]` | All 638, or those of a district. |
+| `findUpazila(query, { district }?)` | `Upazila \| null` | Exact name, then a spelling that sounds the same (sh/s, j/z, o/a, v/bh …), then a unique prefix, then a close typo. Ambiguous → `null`. |
+| `findThana(query, { district }?)` | `Thana \| null` | Same rules. |
+| `searchAreas(query, { district, limit = 20 }?)` | `AreaSearchResult[]` | Both kinds, best match first. |
+
+From `bangladesh-geo/postcodes`:
+
+| Function | Returns | Notes |
+| --- | --- | --- |
+| `postcodes(district?)` | `Postcode[]` | All, or those of a district. |
+| `findPostcode(value)` | `Postcode \| null` | `1207`, `"১২০৭"` or `"Dhaka-1207"`. |
+| `searchPostcodes(query, { district, limit = 20 }?)` | `Postcode[]` | By post office name, or the first digits of a code. |
+
 ```ts
 interface Division { id: DivisionId; name: string; bn: string; aliases: readonly string[] }
 interface District { id: string; name: string; bn: string; divisionId: DivisionId; aliases: readonly string[] }
+interface Upazila { id: string; name: string; bn: string; districtId: string; aliases: readonly string[] }
+interface Thana { id: string; name: string; bn: string; districtId: string; upazilaId: string | null; metro: string | null; aliases: readonly string[] }
+interface Postcode { code: string; office: string; bn: string; districtId: string }
 ```
 
 Returned objects are frozen and shared; arrays are fresh copies you can sort or filter freely.
@@ -66,7 +117,10 @@ Returned objects are frozen and shared; arrays are fresh copies you can sort or 
 
 - English names use the official spellings adopted in 2018 (Barishal, Chattogram, Cumilla, Jashore, Bogura). The old spellings (Barisal, Chittagong, Comilla, Jessore, Bogra …) are kept as `aliases`, so legacy address data still resolves.
 - Bangla names are stored in Unicode NFC.
-- **Upazilas / thanas, unions and postcodes are out of scope for v0.1.** We would love a PR that adds them — see [CONTRIBUTING](https://github.com/arcyntech/bangladesh-kit/blob/main/CONTRIBUTING.md).
+- **Upazilas (503):** the [National Portal's list](https://bangladesh.gov.bd/views/upazila-list) as of December 2026, plus Matamuhuri in Cox's Bazar, which was created in 2026 and is not on that list yet. English spellings follow the Bangladesh Bureau of Statistics, [published on HDX](https://data.humdata.org/dataset/cod-ab-bgd) (CC BY-IGO). Other spellings are aliases, some of them from [nuhil/bangladesh-geocode](https://github.com/nuhil/bangladesh-geocode) (MIT).
+- **Thanas (638):** the 110 city thanas are checked against [Bangladesh Police](https://www.police.gov.bd). The rest follow Bangla Wikipedia's list. We found no complete government list of thanas, so a few new ones may be missing.
+- **Postcodes (1,348):** [GeoNames](https://www.geonames.org) (CC BY 4.0), with Bangla names from Bangla Wikipedia. We checked about 100 codes against the [Post Office lookup](https://ekdak.com/thikana/postcode/) and corrected what was wrong. The rest are not checked one by one. The code tells you the post office and its district, not the upazila: one office often serves several.
+- Unions are not included. Found a mistake? [Open an issue](https://github.com/arcyntech/bangladesh-kit/issues) with a source.
 
 ## License
 

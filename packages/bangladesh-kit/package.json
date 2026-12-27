@@ -1,7 +1,7 @@
 {
   "name": "bangladesh-kit",
   "version": "0.5.0",
-  "description": "Everything for Bangladeshi software in one install: Taka (৳) formatting & amount in words, +880 phone validation & operator detection, and all 8 divisions / 64 districts.",
+  "description": "Everything for Bangladeshi software in one install: Taka (৳) formatting & amount in words, +880 phone validation & operator detection, divisions, districts, upazilas, thanas and postcodes.",
   "keywords": [
     "bangladesh",
     "bangladeshi",
@@ -13,6 +13,9 @@
     "bengali",
     "division",
     "district",
+    "upazila",
+    "thana",
+    "postcode",
     "geography",
     "i18n",
     "lakh",
@@ -43,6 +46,26 @@
         "default": "./index.cjs"
       }
     },
+    "./areas": {
+      "import": {
+        "types": "./areas.d.mts",
+        "default": "./areas.mjs"
+      },
+      "require": {
+        "types": "./areas.d.cts",
+        "default": "./areas.cjs"
+      }
+    },
+    "./postcodes": {
+      "import": {
+        "types": "./postcodes.d.mts",
+        "default": "./postcodes.mjs"
+      },
+      "require": {
+        "types": "./postcodes.d.cts",
+        "default": "./postcodes.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -50,7 +73,17 @@
     "index.mjs",
     "index.d.ts",
     "index.d.cts",
-    "index.d.mts"
+    "index.d.mts",
+    "areas.cjs",
+    "areas.mjs",
+    "areas.d.ts",
+    "areas.d.cts",
+    "areas.d.mts",
+    "postcodes.cjs",
+    "postcodes.mjs",
+    "postcodes.d.ts",
+    "postcodes.d.cts",
+    "postcodes.d.mts"
   ],
   "sideEffects": false,
   "engines": {

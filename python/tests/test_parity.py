@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 import bangladesh_geo as geo
+from bangladesh_geo import areas, postcodes
 import bd_phone as phone
 import bd_taka as taka
 
@@ -50,6 +51,24 @@ def make_places(rng):
         out += [name.upper(), f"{name} district", f"{name} জেলা", f"{name} Division", f"{name}\u200c"]
         out += [name[:n] for n in range(1, len(name))]
         for typos in (1, 2, 3):
+            text = name
+            for _ in range(typos):
+                at = rng.randrange(len(text) + 1)
+                text = text[:at] + rng.choice(["", rng.choice(letters)]) + text[at + rng.randrange(2) :]
+            out.append(text)
+    return list(dict.fromkeys(out))
+
+
+def make_areas(rng):
+    places = [*areas.upazilas(), *areas.thanas(), *geo.districts()]
+    names = {n for a in places for n in (a.id, a.name, a.bn, *a.aliases)}
+    names = sorted(names | {n for p in postcodes.postcodes() for n in (p.office, p.bn)})
+    letters = "aeiouhsjzbvwkcgnptdlmryক খশসািীুো্ং'-,/"
+    out = ["", "upazila", "থানা", "Savar PS", "savar upozila", "Kaliganj, Gazipur", "Savar 😀", "1", "13", "১৩৪০"]
+    out += ["Dhaka-1207", "1207 1208", "12070", "٠١٢"]
+    for name in rng.sample(names, 400):
+        out += [name, name[: rng.randrange(1, len(name) + 1)], f"{name}, {rng.choice(places).name}"]
+        for typos in (1, 2):
             text = name
             for _ in range(typos):
                 at = rng.randrange(len(text) + 1)
@@ -100,6 +119,15 @@ CALLS = [
     ("geo_list_districts", {}),
     ("geo_list_districts", {"division": "চট্টগ্রাম"}),
     ("geo_list_districts", {"division": "nowhere"}),
+    ("geo_lookup_area", {"query": "Shavar"}),
+    ("geo_lookup_area", {"query": "Kaliganj"}),
+    ("geo_lookup_area", {"query": "Kotwali", "district": "Sylhet"}),
+    ("geo_lookup_area", {"query": "Savar", "district": "nowhere"}),
+    ("geo_list_areas", {"district": "Dhaka"}),
+    ("geo_list_areas", {"district": "nowhere"}),
+    ("geo_postcode", {"query": "Dhaka-১২০৭"}),
+    ("geo_postcode", {"query": "Shavar"}),
+    ("geo_postcode", {"query": "9999"}),
     ("no_such_tool", {}),
 ]
 
@@ -107,8 +135,8 @@ CALLS = [
 def test_same_answers():
     rng = random.Random(880)
     phones, places, amounts = make_phones(rng), make_places(rng), make_amounts(rng)
-    texts = make_texts(rng, amounts)
-    inputs = {"phones": phones, "places": places, "amounts": amounts, "texts": texts, "calls": CALLS}
+    texts, area_names = make_texts(rng, amounts), make_areas(rng)
+    inputs = {"areas": area_names, "phones": phones, "places": places, "amounts": amounts, "texts": texts, "calls": CALLS}
     run = subprocess.run(
         ["node", str(SCRIPT)],
         input=json.dumps(inputs),
@@ -142,6 +170,18 @@ def test_same_answers():
         ]
         assert actual == expected, repr(value)
 
+    for value, expected in zip(area_names, js["areas"], strict=True):
+        code = postcodes.find_postcode(value)
+        actual = [
+            id_of(areas.find_upazila(value)),
+            id_of(areas.find_thana(value)),
+            id_of(areas.find_upazila(value, district="Dhaka")),
+            [[r.type, r.score, r.item.id] for r in areas.search_areas(value)],
+            code and code.code,
+            [p.code for p in postcodes.search_postcodes(value)],
+        ]
+        assert actual == expected, repr(value)
+
     for value, expected in zip(amounts, js["amounts"], strict=True):
         actual = [
             taka.format(value),
@@ -166,6 +206,14 @@ def test_same_answers():
     assert [
         [d.id, d.name, d.bn, d.division_id, list(d.aliases)] for d in geo.districts()
     ] == js["districts"]
+    assert [
+        [u.id, u.name, u.bn, u.district_id, list(u.aliases)] for u in areas.upazilas()
+    ] == js["upazilas"]
+    assert [
+        [t.id, t.name, t.bn, t.district_id, t.upazila_id, t.metro, list(t.aliases)]
+        for t in areas.thanas()
+    ] == js["thanas"]
+    assert [[p.code, p.office, p.bn, p.district_id] for p in postcodes.postcodes()] == js["postcodes"]
 
     if sys.version_info >= (3, 11):  # The MCP SDK does not support Python 3.10.
         from bangladesh_mcp import TOOLS, call_tool

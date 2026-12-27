@@ -1,6 +1,6 @@
 # bangladesh-kit
 
-**Everything for Bangladeshi software in one install.** Taka (৳) formatting and amount in words, +880 phone validation and operator detection, and all 8 divisions / 64 districts.
+**Everything for Bangladeshi software in one install.** Taka (৳) formatting and amount in words, +880 phone validation and operator detection, divisions, districts, upazilas, thanas and postcodes.
 
 ```bash
 npm install bangladesh-kit
@@ -18,6 +18,12 @@ findDistrict('Sylhet');
 // or by area
 import { taka, phone, geo } from 'bangladesh-kit';
 geo.districts().length;       // 64
+
+// upazilas, thanas and postcodes have their own entry points
+import { findUpazila } from 'bangladesh-kit/areas';
+import { findPostcode } from 'bangladesh-kit/postcodes';
+findUpazila('Shavar').id;     // 'dhaka-savar'
+findPostcode(1340).office;    // 'Savar'
 ```
 
 Works with `import` and `require`, ships TypeScript types, no runtime dependencies beyond its own three libraries:
@@ -26,7 +32,7 @@ Works with `import` and `require`, ships TypeScript types, no runtime dependenci
 | --- | --- |
 | [`bd-taka`](https://www.npmjs.com/package/bd-taka) | ৳ formatting with lakh/crore grouping, Bangla digits, parsing, amount in words |
 | [`bd-phone`](https://www.npmjs.com/package/bd-phone) | Normalise, validate and format +880 numbers, detect the operator |
-| [`bangladesh-geo`](https://www.npmjs.com/package/bangladesh-geo) | 8 divisions and 64 districts in English and Bangla, search and lookup |
+| [`bangladesh-geo`](https://www.npmjs.com/package/bangladesh-geo) | Divisions, districts, upazilas, thanas and postcodes in English and Bangla, search and lookup |
 
 Need only one part? Install that library on its own.
 

@@ -115,5 +115,64 @@
       },
       "additionalProperties": false
     }
+  },
+  {
+    "name": "geo_lookup_area",
+    "description": "Look up a Bangladeshi upazila or thana by English or Bangla name or a Banglish spelling (Shavar, Monohorgonj). The same name can exist in several districts; the best match is then null and matches lists them, so pass the district when it is known.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Name to look up, e.g. \"Savar\", \"Dhanmondi\" or \"Kaliganj, Gazipur\"."
+        },
+        "district": {
+          "type": "string",
+          "description": "Optional district id or name (English or Bangla) to look in."
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "geo_list_areas",
+    "description": "List the upazilas and thanas of one Bangladeshi district with English and Bangla names.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "district": {
+          "type": "string",
+          "description": "District id or name (English or Bangla), e.g. \"Cumilla\"."
+        }
+      },
+      "required": [
+        "district"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "geo_postcode",
+    "description": "Look up a Bangladeshi postcode (\"1207\", \"১২০৭\", \"Dhaka-1207\"), or find the postcodes of a post office by its English or Bangla name.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "A postcode or a post office name, e.g. \"1340\" or \"Savar\"."
+        },
+        "district": {
+          "type": "string",
+          "description": "Optional district id or name (English or Bangla) to look in."
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false
+    }
   }
 ]

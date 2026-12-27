@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "bangladesh-geo"
 version = "0.5.0"
-description = "The 8 divisions and 64 districts of Bangladesh for Python, with English and Bangla names, old spellings, fuzzy lookup and search. Zero dependencies."
+description = "Divisions, districts, upazilas, thanas and postcodes of Bangladesh for Python, with English and Bangla names, tolerant lookup and search. Zero dependencies."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Arcyn Tech", email = "contact@arcyntech.com" }]
-keywords = ["bangladesh", "district", "division", "zila", "address", "geography", "bangla", "bengali"]
+keywords = ["bangladesh", "district", "division", "zila", "upazila", "thana", "postcode", "address", "geography", "bangla", "bengali"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",

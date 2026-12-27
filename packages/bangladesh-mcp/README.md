@@ -1,6 +1,6 @@
 # bangladesh-mcp
 
-**An MCP server that teaches AI assistants Bangladesh** — Taka formatting and amount-in-words (English & বাংলা), mobile number validation with operator detection, and division/district lookup.
+**An MCP server that teaches AI assistants Bangladesh** — Taka formatting and amount-in-words (English & বাংলা), mobile number validation with operator detection, and lookup of divisions, districts, upazilas, thanas and postcodes.
 
 [![npm](https://img.shields.io/npm/v/bangladesh-mcp?color=f42a41)](https://www.npmjs.com/package/bangladesh-mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/arcyntech/bangladesh-kit/blob/main/LICENSE)
@@ -45,6 +45,9 @@ Run the `bangladesh-mcp` command (`npx -y bangladesh-mcp`) as a stdio server.
 | `phone_validate` | `phone` | `{ input, normalized, valid, operator, e164, pretty }` |
 | `geo_lookup` | `query` (English, Bangla, old spelling or small typo) | `{ found, district (with division), division (with district names), matches }` |
 | `geo_list_districts` | `division?` (id, English or Bangla) | `{ count, districts[], divisions[] or division }` |
+| `geo_lookup_area` | `query` (upazila or thana, Banglish is fine), `district?` | `{ found, upazila, thana, matches }` |
+| `geo_list_areas` | `district` | `{ district, upazilas[], thanas[] }` |
+| `geo_postcode` | `query` (a code or a post office name), `district?` | `{ found, postcode, matches }` |
 
 Results are returned as JSON text (and as `structuredContent`). Bad input returns an error result instead of crashing the server.
 
@@ -55,6 +58,8 @@ Results are returned as JSON text (and as `structuredContent`). Bad input return
 - "Is +880 1912 345678 a valid number? Which operator?"
 - "Which division is Comilla in, and what is its Bangla name?"
 - "List all districts of Rajshahi division in Bangla."
+- "Which district is Monohorgonj upazila in?"
+- "What is the postcode of Savar?"
 
 ## Use programmatically
 
@@ -70,8 +75,8 @@ const server = createServer(); // connect to any MCP transport
 ## Notes
 
 - Operator detection is by prefix; numbers can be ported between operators.
-- Upazilas are not included yet (see [bangladesh-geo](https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bangladesh-geo)).
-- Requires Node 18+.
+- Where the place names and postcodes come from is described in [bangladesh-geo](https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bangladesh-geo#data).
+- Requires Node 20+.
 
 ## License
 

@@ -18,6 +18,7 @@ import bangladesh_geo as geo
 import bd_phone as phone
 import bd_taka as taka
 import mcp_types as types
+from bangladesh_geo import areas, postcodes
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
@@ -115,12 +116,80 @@ def _geo_list_districts(division: str | None = None) -> dict[str, Any]:
     return result
 
 
+def _geo_lookup_area(query: str, district: str | None = None) -> dict[str, Any]:
+    upazila = areas.find_upazila(query, district=district)
+    thana = areas.find_thana(query, district=district)
+    return {
+        "query": query,
+        "found": bool(upazila or thana),
+        "upazila": upazila
+        and {
+            "id": upazila.id,
+            "name": upazila.name,
+            "bn": upazila.bn,
+            "districtId": upazila.district_id,
+            "aliases": list(upazila.aliases),
+        },
+        "thana": thana
+        and {
+            "id": thana.id,
+            "name": thana.name,
+            "bn": thana.bn,
+            "districtId": thana.district_id,
+            "upazilaId": thana.upazila_id,
+            "metro": thana.metro,
+            "aliases": list(thana.aliases),
+        },
+        "matches": [
+            {
+                "type": r.type,
+                "id": r.item.id,
+                "name": r.item.name,
+                "bn": r.item.bn,
+                "districtId": r.item.district_id,
+            }
+            for r in areas.search_areas(query, district=district, limit=10)
+        ],
+    }
+
+
+def _geo_list_areas(district: str) -> dict[str, Any]:
+    d = geo.find_district(district)
+    if d is None:
+        raise ValueError(f"Unknown district: {district!r}")
+    return {
+        "district": {"id": d.id, "name": d.name, "bn": d.bn, "divisionId": d.division_id},
+        "upazilas": [{"id": u.id, "name": u.name, "bn": u.bn} for u in areas.upazilas(d)],
+        "thanas": [
+            {"id": t.id, "name": t.name, "bn": t.bn, "metro": t.metro} for t in areas.thanas(d)
+        ],
+    }
+
+
+def _postcode(p: postcodes.Postcode) -> dict[str, Any]:
+    return {"code": p.code, "office": p.office, "bn": p.bn, "districtId": p.district_id}
+
+
+def _geo_postcode(query: str, district: str | None = None) -> dict[str, Any]:
+    found = postcodes.find_postcode(query)
+    matches = [] if found else postcodes.search_postcodes(query, district=district, limit=20)
+    return {
+        "query": query,
+        "found": bool(found or matches),
+        "postcode": found and _postcode(found),
+        "matches": [_postcode(p) for p in matches],
+    }
+
+
 _HANDLERS: dict[str, Callable[..., dict[str, Any]]] = {
     "taka_format": _taka_format,
     "taka_in_words": _taka_in_words,
     "phone_validate": lambda phone: _phone_validate(phone),
     "geo_lookup": _geo_lookup,
     "geo_list_districts": _geo_list_districts,
+    "geo_lookup_area": _geo_lookup_area,
+    "geo_list_areas": _geo_list_areas,
+    "geo_postcode": _geo_postcode,
 }
 
 

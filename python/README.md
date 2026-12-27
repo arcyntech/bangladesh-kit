@@ -7,7 +7,7 @@ The same five packages as on npm, with the same answers. Fully typed, Python 3.1
 | [`bangladesh-kit`](./packages/bangladesh-kit) | `pip install bangladesh-kit` | The three libraries below in one install |
 | [`bd-taka`](./packages/bd-taka) | `pip install bd-taka` | Taka formatting, parsing and amounts in words |
 | [`bd-phone`](./packages/bd-phone) | `pip install bd-phone` | Mobile numbers: clean up, validate, find the operator |
-| [`bangladesh-geo`](./packages/bangladesh-geo) | `pip install bangladesh-geo` | 8 divisions and 64 districts, old and new spellings |
+| [`bangladesh-geo`](./packages/bangladesh-geo) | `pip install bangladesh-geo` | Divisions, districts, upazilas, thanas and postcodes |
 | [`bangladesh-mcp`](./packages/bangladesh-mcp) | `uvx bangladesh-mcp` | MCP server for Claude and other AI clients |
 
 There is a [FastAPI example](./packages/bangladesh-kit#with-fastapi) in the `bangladesh-kit` README.

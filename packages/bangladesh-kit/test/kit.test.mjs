@@ -25,3 +25,13 @@ test('CommonJS require works', () => {
   assert.equal(cjs.formatTaka, kit.formatTaka);
   assert.equal(cjs.divisions().length, 8);
 });
+
+test('areas and postcodes have their own entry points', async () => {
+  for (const name of ['areas', 'postcodes']) {
+    const esm = await import(`bangladesh-kit/${name}`);
+    assert.equal(esm.default, require(`bangladesh-kit/${name}`));
+    assert.equal(esm.default, require(`bangladesh-geo/${name}`));
+  }
+  const { findUpazila } = await import('bangladesh-kit/areas');
+  assert.equal(findUpazila('Shavar').id, 'dhaka-savar');
+});

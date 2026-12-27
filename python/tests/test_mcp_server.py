@@ -19,6 +19,9 @@ def test_every_tool_runs():
         "phone_validate": {"phone": "01712345678"},
         "geo_lookup": {"query": "Comilla"},
         "geo_list_districts": {},
+        "geo_lookup_area": {"query": "Shavar"},
+        "geo_list_areas": {"district": "Dhaka"},
+        "geo_postcode": {"query": "1207"},
     }
     assert {tool["name"] for tool in TOOLS} == set(arguments)
     for name, values in arguments.items():

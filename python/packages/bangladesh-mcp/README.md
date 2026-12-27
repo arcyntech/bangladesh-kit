@@ -1,6 +1,6 @@
 # bangladesh-mcp for Python
 
-An MCP server that gives Claude and other AI assistants five tools for Bangladesh: format Taka, write an amount in words in English or Bangla, check a mobile number, look up a place, and list districts.
+An MCP server that gives Claude and other AI assistants eight tools for Bangladesh: format Taka, write an amount in words in English or Bangla, check a mobile number, look up a district, upazila, thana or postcode, and list the places in a division or district.
 
 It runs on your computer, makes no network requests and needs no API key. It has the same tools and answers as the [`bangladesh-mcp` npm package](https://www.npmjs.com/package/bangladesh-mcp), so pick whichever you already have the tools for: this one needs [uv](https://docs.astral.sh/uv/) and Python 3.11+, the other needs Node.js.
 
@@ -36,6 +36,9 @@ For any other MCP client, run `uvx bangladesh-mcp` as a stdio server.
 | `phone_validate` | `phone` | `{ input, normalized, valid, operator, e164, pretty }` |
 | `geo_lookup` | `query` (English, Bangla, old spelling or small typo) | `{ found, district (with division), division (with district names), matches }` |
 | `geo_list_districts` | `division?` (id, English or Bangla) | `{ count, districts[], divisions[] or division }` |
+| `geo_lookup_area` | `query` (upazila or thana, Banglish is fine), `district?` | `{ found, upazila, thana, matches }` |
+| `geo_list_areas` | `district` | `{ district, upazilas[], thanas[] }` |
+| `geo_postcode` | `query` (a code or a post office name), `district?` | `{ found, postcode, matches }` |
 
 Results are returned as JSON text (and as `structuredContent`). Bad input returns an error result instead of crashing the server.
 
@@ -46,6 +49,8 @@ Results are returned as JSON text (and as `structuredContent`). Bad input return
 - "Is +880 1912 345678 a valid number? Which operator?"
 - "Which division is Comilla in, and what is its Bangla name?"
 - "List all districts of Rajshahi division in Bangla."
+- "Which district is Monohorgonj upazila in?"
+- "What is the postcode of Savar?"
 
 Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit).
 

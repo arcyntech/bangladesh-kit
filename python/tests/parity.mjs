@@ -2,10 +2,12 @@
 import { readFileSync } from 'node:fs';
 import phone from '../../packages/bd-phone/index.cjs';
 import geo from '../../packages/bangladesh-geo/index.cjs';
+import areas from '../../packages/bangladesh-geo/areas.cjs';
+import post from '../../packages/bangladesh-geo/postcodes.cjs';
 import taka from '../../packages/bd-taka/index.cjs';
 import { callTool, tools } from '../../packages/bangladesh-mcp/src/tools.mjs';
 
-const { phones, places, amounts, texts, calls } = JSON.parse(readFileSync(0, 'utf8'));
+const { phones, places, areas: areaNames, amounts, texts, calls } = JSON.parse(readFileSync(0, 'utf8'));
 const id = (x) => x && x.id;
 
 process.stdout.write(
@@ -24,6 +26,14 @@ process.stdout.write(
       id(geo.findDivision(p)),
       id(geo.divisionOf(p)),
       geo.search(p, { limit: 100 }).map((r) => [r.type, r.score, r.item.id]),
+    ]),
+    areas: areaNames.map((a) => [
+      id(areas.findUpazila(a)),
+      id(areas.findThana(a)),
+      id(areas.findUpazila(a, { district: 'Dhaka' })),
+      areas.searchAreas(a).map((r) => [r.type, r.score, r.item.id]),
+      post.findPostcode(a)?.code ?? null,
+      post.searchPostcodes(a).map((p) => p.code),
     ]),
     amounts: amounts.map((a) => [
       taka.formatTaka(a),
@@ -46,5 +56,8 @@ process.stdout.write(
     tools: tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
     divisions: geo.divisions().map((d) => [d.id, d.name, d.bn, d.aliases]),
     districts: geo.districts().map((d) => [d.id, d.name, d.bn, d.divisionId, d.aliases]),
+    upazilas: areas.upazilas().map((u) => [u.id, u.name, u.bn, u.districtId, u.aliases]),
+    thanas: areas.thanas().map((t) => [t.id, t.name, t.bn, t.districtId, t.upazilaId, t.metro, t.aliases]),
+    postcodes: post.postcodes().map((p) => [p.code, p.office, p.bn, p.districtId]),
   }),
 );

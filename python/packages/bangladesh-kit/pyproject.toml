@@ -5,13 +5,13 @@ build-backend = "hatchling.build"
 [project]
 name = "bangladesh-kit"
 version = "0.5.0"
-description = "Building blocks for Bangladeshi software in one install: Taka formatting and amounts in words, mobile numbers, divisions and districts."
+description = "Building blocks for Bangladeshi software in one install: Taka formatting and amounts in words, mobile numbers, districts, upazilas, thanas and postcodes."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Arcyn Tech", email = "contact@arcyntech.com" }]
-keywords = ["bangladesh", "taka", "bdt", "lakh", "crore", "amount-in-words", "phone", "msisdn", "e164", "district", "zila", "bangla", "bengali", "address"]
+keywords = ["bangladesh", "taka", "bdt", "lakh", "crore", "amount-in-words", "phone", "msisdn", "e164", "district", "zila", "upazila", "thana", "postcode", "bangla", "bengali", "address"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",

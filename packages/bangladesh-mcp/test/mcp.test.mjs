@@ -9,10 +9,10 @@ import { createServer, tools, callTool } from '../src/server.mjs';
 const json = (result) => JSON.parse(result.content[0].text);
 
 describe('tool handlers', () => {
-  test('exposes the five tools with object input schemas', () => {
+  test('exposes the eight tools with object input schemas', () => {
     assert.deepEqual(
       tools.map((t) => t.name),
-      ['taka_format', 'taka_in_words', 'phone_validate', 'geo_lookup', 'geo_list_districts'],
+      ['taka_format', 'taka_in_words', 'phone_validate', 'geo_lookup', 'geo_list_districts', 'geo_lookup_area', 'geo_list_areas', 'geo_postcode'],
     );
     for (const t of tools) {
       assert.equal(t.inputSchema.type, 'object');
@@ -61,6 +61,29 @@ describe('tool handlers', () => {
     assert.equal(json(callTool('geo_lookup', { query: 'Atlantis' })).found, false);
   });
 
+  test('geo_lookup_area', () => {
+    const r = json(callTool('geo_lookup_area', { query: 'Shavar' }));
+    assert.equal(r.upazila.id, 'dhaka-savar');
+    const many = json(callTool('geo_lookup_area', { query: 'Kaliganj' }));
+    assert.equal(many.found, false);
+    assert.equal(many.matches.length, 4);
+    assert.equal(json(callTool('geo_lookup_area', { query: 'Kaliganj', district: 'Gajipur' })).upazila.id, 'gazipur-kaliganj');
+    assert.equal(callTool('geo_lookup_area', { query: 'Savar', district: 'nowhere' }).isError, true);
+  });
+
+  test('geo_list_areas', () => {
+    const r = json(callTool('geo_list_areas', { district: 'Dhaka' }));
+    assert.equal(r.upazilas.length, 5);
+    assert.equal(r.thanas.filter((t) => t.metro === 'DMP').length, 50);
+    assert.equal(callTool('geo_list_areas', { district: 'nowhere' }).isError, true);
+  });
+
+  test('geo_postcode', () => {
+    assert.equal(json(callTool('geo_postcode', { query: 'Dhaka-১৩৪০' })).postcode.office, 'Savar');
+    assert.equal(json(callTool('geo_postcode', { query: 'Savar' })).matches[0].code, '1340');
+    assert.equal(json(callTool('geo_postcode', { query: '9999' })).found, false);
+  });
+
   test('geo_list_districts', () => {
     const all = json(callTool('geo_list_districts', {}));
     assert.equal(all.count, 64);
@@ -95,7 +118,7 @@ describe('MCP protocol (in-memory)', () => {
 
   test('lists tools', async () => {
     const { tools: listed } = await client.listTools();
-    assert.equal(listed.length, 5);
+    assert.equal(listed.length, 8);
     assert.ok(listed.every((t) => t.inputSchema && t.inputSchema.type === 'object'));
   });
 

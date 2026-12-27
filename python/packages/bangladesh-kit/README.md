@@ -1,6 +1,6 @@
 # bangladesh-kit for Python
 
-Taka amounts, mobile numbers and district names for Bangladeshi software. Clean up whatever people type, and get one consistent value to store.
+Taka amounts, mobile numbers, place names and postcodes for Bangladeshi software. Clean up whatever people type, and get one consistent value to store.
 
 No dependencies outside this project, fully typed, Python 3.10+. Gives the same answers as the [JavaScript packages](https://github.com/arcyntech/bangladesh-kit); a test compares the two.
 
@@ -16,7 +16,7 @@ This installs three small packages. If you only need one, install that one inste
 | --- | --- | --- |
 | [`bd-taka`](https://pypi.org/project/bd-taka/) | `bd_taka` | Taka formatting, parsing and amounts in words |
 | [`bd-phone`](https://pypi.org/project/bd-phone/) | `bd_phone` | Mobile numbers |
-| [`bangladesh-geo`](https://pypi.org/project/bangladesh-geo/) | `bangladesh_geo` | Divisions and districts |
+| [`bangladesh-geo`](https://pypi.org/project/bangladesh-geo/) | `bangladesh_geo` | Divisions, districts, upazilas, thanas and postcodes |
 
 The functions are the same either way: `from bangladesh_kit import taka` and `import bd_taka as taka` give you the same thing.
 
@@ -97,6 +97,30 @@ Store the `id`. It stays the same whichever spelling the customer used.
 
 `find_district` expects a district name, not a whole address. Split the address first, then pass the part that holds the district.
 
+## Upazilas, thanas and postcodes
+
+```python
+from bangladesh_kit import areas, postcodes
+
+[u.name for u in areas.upazilas("Gazipur")]
+# ['Gazipur Sadar', 'Kaliakair', 'Kaliganj', 'Kapasia', 'Sreepur']
+
+areas.find_upazila("Shavar").id           # 'dhaka-savar'
+areas.find_upazila("Monohorgonj").name    # 'Manoharganj'
+areas.find_thana("Danmondi").metro        # 'DMP'
+
+areas.find_upazila("Kaliganj")            # None, four districts have one
+areas.find_upazila("Kaliganj", district="Gazipur").id  # 'gazipur-kaliganj'
+areas.find_upazila("Kaliganj, Gazipur").id             # 'gazipur-kaliganj'
+areas.search_areas("Mirpur")              # the upazila in Kushtia, then the thana in Dhaka
+
+postcodes.find_postcode("Dhaka-১৩৪০")
+# Postcode(code='1340', office='Savar', bn='সাভার', district_id='dhaka')
+postcodes.search_postcodes("Gulsan")[0].code  # '1212'
+```
+
+Where the data comes from is described in the [`bangladesh-geo` README](https://github.com/arcyntech/bangladesh-kit/tree/main/python/packages/bangladesh-geo#data).
+
 ## With FastAPI
 
 ```python
@@ -151,7 +175,7 @@ claude mcp add bangladesh -- uvx bangladesh-mcp
 
 ## Not included yet
 
-Upazilas, postcodes and landlines. If you need one of these, [open an issue](https://github.com/arcyntech/bangladesh-kit/issues).
+Unions and landlines. If you need one of these, [open an issue](https://github.com/arcyntech/bangladesh-kit/issues).
 
 ## License
 

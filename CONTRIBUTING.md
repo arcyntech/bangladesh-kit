@@ -27,7 +27,7 @@ uv run mypy
 packages/
   bd-taka/          money formatting, parsing, words
   bd-phone/         mobile numbers
-  bangladesh-geo/   divisions and districts
+  bangladesh-geo/   divisions, districts, upazilas, thanas, postcodes
   bangladesh-mcp/   MCP server built on the three libraries
   bangladesh-kit/   all three libraries in one install
 python/packages/    the same five packages for Python
@@ -45,7 +45,7 @@ scripts/            the release command
 
 ## Commit messages
 
-We use [Conventional Commits](https://www.conventionalcommits.org/): `feat(bangladesh-geo): add upazilas for Sylhet`, `fix(bd-taka): correct Bangla word for 79`, `docs: …`.
+We use [Conventional Commits](https://www.conventionalcommits.org/): `feat(bangladesh-geo): add a thana in Sylhet`, `fix(bd-taka): correct Bangla word for 79`, `docs: …`.
 
 ## Releasing (maintainers)
 
@@ -63,9 +63,9 @@ No tokens are stored. npm and PyPI accept uploads from `release.yml` in this rep
 
 ## Good first contributions
 
-- **Upazilas / thanas** for `bangladesh-geo` (out of scope for v0.1 — PRs very welcome, one division at a time is fine).
-- Postcodes.
-- More aliases for district spellings you see in real-world address data.
+- Postcodes that are wrong or missing in `bangladesh-geo`, checked with the [Post Office lookup](https://ekdak.com/thikana/postcode/).
+- Thanas that are missing, with a source.
+- More aliases for place spellings you see in real-world address data.
 - Ordinals in Bangla (প্রথম, দ্বিতীয় …).
 
 By participating you agree to follow our [Code of Conduct](./CODE_OF_CONDUCT.md).

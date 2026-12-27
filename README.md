@@ -28,7 +28,7 @@ Small, tested, zero-dependency building blocks, plus an MCP server so AI assista
 | [`bangladesh-kit`](./packages/bangladesh-kit) | **All-in-one**: everything below (except the MCP server) from one install | 3 libs |
 | [`bd-taka`](./packages/bd-taka) | ৳ formatting with lakh/crore grouping, Bangla digits, parsing, **amount in words** (English & বাংলা), compact `12.5 Lakh` | 0 |
 | [`bd-phone`](./packages/bd-phone) | Normalize `+880` / `880` / `01…` numbers, validate, detect operator, E.164, pretty format, masking | 0 |
-| [`bangladesh-geo`](./packages/bangladesh-geo) | All **8 divisions and 64 districts** in English & বাংলা, old spellings, fuzzy lookup, search | 0 |
+| [`bangladesh-geo`](./packages/bangladesh-geo) | **Divisions, districts, upazilas, thanas and postcodes** in English & বাংলা, old and Banglish spellings, fuzzy lookup, search | 0 |
 | [`bangladesh-mcp`](./packages/bangladesh-mcp) | **MCP server** exposing all of the above to Claude and other AI clients | MCP SDK |
 
 All five are on **npm and PyPI** under the same names. The [Python packages](./python) need Python 3.10+ (3.11+ for the MCP server) and give the same answers.
@@ -52,6 +52,8 @@ pip install bd-taka bd-phone bangladesh-geo
 import { formatTaka, takaInWords, compact, parseTaka } from 'bd-taka';
 import { normalize, isValid, operator } from 'bd-phone';
 import { findDistrict, districts } from 'bangladesh-geo';
+import { findUpazila } from 'bangladesh-geo/areas';
+import { findPostcode } from 'bangladesh-geo/postcodes';
 
 formatTaka(1234567.5);                  // "৳12,34,567.50"
 formatTaka(1234567.5, { bangla: true }); // "৳১২,৩৪,৫৬৭.৫০"
@@ -69,6 +71,8 @@ operator('01812345678');                // "Robi"
 
 findDistrict('Comilla');                // { id: 'cumilla', name: 'Cumilla', bn: 'কুমিল্লা', divisionId: 'chattogram', … }
 districts('mymensingh').map(d => d.name); // ["Jamalpur", "Mymensingh", "Netrokona", "Sherpur"]
+findUpazila('Shavar').id;               // "dhaka-savar"
+findPostcode('Dhaka-১৩৪০').office;       // "Savar"
 ```
 
 ### Give your AI assistant the same powers
@@ -95,12 +99,12 @@ There was no maintained, tested, dependency-free toolkit for this. Older package
 ## Scope and data notes
 
 - **Operators** are detected by prefix (013/017 Grameenphone, 014/019 Banglalink, 015 Teletalk, 016/018 Robi). Since mobile number portability, a number can move to another operator — treat the result as the *original* operator.
-- **Upazilas / thanas are not included yet.** `bangladesh-geo` covers divisions and districts only. Upazila data is a great first contribution — PRs welcome.
+- **Upazilas, thanas and postcodes** come from the National Portal, Bangladesh Police, GeoNames and Bangla Wikipedia. The [`bangladesh-geo` README](./packages/bangladesh-geo#data) says what is checked and what is not. Unions are not included.
 - **Bangla spellings** follow common modern usage (for example ঊনত্রিশ, ছয়, ষোলো). Some variants (উনত্রিশ, ষোল) are also correct; open an issue if your context needs a different standard.
 
 ## Contributing
 
-Issues and pull requests are very welcome — especially data corrections, upazilas, postcodes and more spelling aliases.
+Issues and pull requests are very welcome — especially data corrections and more spelling aliases.
 
 ```bash
 git clone https://github.com/arcyntech/bangladesh-kit.git
