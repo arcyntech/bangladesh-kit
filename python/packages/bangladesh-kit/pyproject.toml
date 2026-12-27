@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "bangladesh-kit"
-version = "0.4.0"
+version = "0.5.0"
 description = "Building blocks for Bangladeshi software in one install: Taka formatting and amounts in words, mobile numbers, divisions and districts."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -23,13 +23,13 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  "bd-taka~=0.4.0",
-  "bd-phone~=0.4.0",
-  "bangladesh-geo~=0.4.0",
+  "bd-taka~=0.5.0",
+  "bd-phone~=0.5.0",
+  "bangladesh-geo~=0.5.0",
 ]
 
 [project.optional-dependencies]
-mcp = ["bangladesh-mcp~=0.4.0; python_version >= '3.11'"]
+mcp = ["bangladesh-mcp~=0.5.0; python_version >= '3.11'"]
 
 [project.urls]
 Homepage = "https://github.com/arcyntech/bangladesh-kit/tree/main/python/packages/bangladesh-kit#readme"

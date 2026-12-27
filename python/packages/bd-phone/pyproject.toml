@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "bd-phone"
-version = "0.4.0"
+version = "0.5.0"
 description = "Bangladeshi mobile numbers for Python: normalize, validate, detect the operator, E.164, formatting and masking. Zero dependencies."
 readme = "README.md"
 requires-python = ">=3.10"

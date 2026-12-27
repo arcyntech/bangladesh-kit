@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-27
+
 ### bd-phone for Python
 - `bd_phone.django.validate_phone`: a validator for Django models and forms and for Django REST Framework. The package still has zero dependencies; it uses the Django in your project. The README shows how to store every number in one form.
 
@@ -61,6 +63,7 @@ First public release.
 ### bangladesh-mcp 0.1.0
 - MCP stdio server with tools `taka_format`, `taka_in_words`, `phone_validate`, `geo_lookup`, `geo_list_districts`.
 
+[0.5.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.5.0
 [0.4.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.4.0
 [0.3.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.3.0
 [0.2.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.2.0
