@@ -137,6 +137,10 @@ def create_order(order: Order) -> Order:
 
 Posting `{"phone": "+880 1712-345678", "district": "Comilla"}` gives you `{"phone": "01712345678", "district": "cumilla"}`.
 
+## With Django
+
+`from bd_phone.django import validate_phone` gives you a validator for models, forms and REST Framework. See the [`bd-phone` README](https://github.com/arcyntech/bangladesh-kit/tree/main/python/packages/bd-phone#django-and-rest-framework) for examples.
+
 ## MCP server for AI assistants
 
 [`bangladesh-mcp`](https://pypi.org/project/bangladesh-mcp/) gives Claude and other AI clients the same functions as tools:

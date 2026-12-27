@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### bd-phone for Python
+- `bd_phone.django.validate_phone`: a validator for Django models and forms and for Django REST Framework. The package still has zero dependencies; it uses the Django in your project. The README shows how to store every number in one form.
+
+### npm packages
+- No changes. The version moves together with the Python packages.
+
 ## [0.4.0] — 2026-12-26
 
 ### Python

@@ -8,6 +8,8 @@ requires-python = ">=3.10"
 dev = [
   "pytest>=8",
   "mypy>=1.11",
+  "django>=4.2",
+  "djangorestframework>=3.15",
   "bd-taka",
   "bd-phone",
   "bangladesh-geo",
@@ -32,7 +34,7 @@ testpaths = ["tests"]
 strict = true
 files = ["packages/*/src"]
 
-# The MCP SDK is not available for Python 3.10.
+# The MCP SDK is not available for Python 3.10. Django has no types of its own.
 [[tool.mypy.overrides]]
-module = ["anyio.*", "mcp.*", "mcp_types.*"]
+module = ["anyio.*", "django.*", "mcp.*", "mcp_types.*"]
 ignore_missing_imports = true

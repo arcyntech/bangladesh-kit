@@ -36,6 +36,41 @@ Bad input returns `None` or `False`. Only an invalid option raises `ValueError`.
 
 Landlines are not included yet.
 
+## Django and REST Framework
+
+`validate_phone` works on model fields, form fields and serializer fields. Django is not installed with this package; the validator uses the one in your project.
+
+```python
+from bd_phone.django import validate_phone
+
+class Customer(models.Model):
+    phone = models.CharField(max_length=20, unique=True, validators=[validate_phone])
+```
+
+A `ModelSerializer` picks the validator up from the model. It accepts every way of writing a number that `is_valid` does, but not text with letters in it, such as `call 01712345678`. The error code is `invalid_phone`.
+
+A validator checks a value but cannot change it, so `01712-345678` and `+8801712345678` would be stored as two different customers. To store one form of each number, convert it with `to_e164`.
+
+In a form:
+
+```python
+def clean_phone(self):
+    return to_e164(self.cleaned_data["phone"])
+```
+
+In REST Framework, use a field, so that the check for duplicates sees the converted number:
+
+```python
+class PhoneField(serializers.CharField):
+    def to_internal_value(self, data):
+        value = super().to_internal_value(data)
+        validate_phone(value)
+        return to_e164(value)
+
+class CustomerSerializer(serializers.ModelSerializer):
+    phone = PhoneField(validators=[UniqueValidator(Customer.objects.all())])
+```
+
 Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit). To get Taka, phone numbers and districts together, use `pip install bangladesh-kit`.
 
 ## License
