@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-27
+
 ### bangladesh-geo (JavaScript and Python)
 - 503 upazilas and 638 thanas, in `bangladesh-geo/areas` and `bangladesh_geo.areas`. The lookup accepts English, Bangla and Banglish spellings (`Shavar`, `Monohorgonj`). When several districts have a place of the same name, add the district.
 - 1,348 postcodes, in `bangladesh-geo/postcodes` and `bangladesh_geo.postcodes`. Look up a code or search by post office.
@@ -74,6 +76,7 @@ First public release.
 ### bangladesh-mcp 0.1.0
 - MCP stdio server with tools `taka_format`, `taka_in_words`, `phone_validate`, `geo_lookup`, `geo_list_districts`.
 
+[0.6.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.6.0
 [0.5.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.5.0
 [0.4.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.4.0
 [0.3.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.3.0
