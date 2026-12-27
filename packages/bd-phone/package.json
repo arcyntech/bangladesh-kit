@@ -1,6 +1,6 @@
 {
   "name": "bd-phone",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Bangladeshi mobile numbers: normalize +880 / 880 / 01… input, validate, detect operator (Grameenphone, Banglalink, Robi, Teletalk), E.164, pretty format and masking. Zero dependencies.",
   "keywords": [
     "bangladesh",

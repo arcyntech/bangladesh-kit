@@ -1,6 +1,6 @@
 {
   "name": "bangladesh-kit-monorepo",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "description": "Open-source building blocks for Bangladeshi software: Taka, phone numbers, geography and an MCP server.",
   "license": "MIT",
