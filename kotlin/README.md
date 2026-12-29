@@ -12,7 +12,7 @@ Works offline, in Android apps and on any JVM from Java 8, with Kotlin 2.0 or ne
 
 ```kotlin
 dependencies {
-    implementation("com.arcyntech:bangladesh-kit:0.7.1")
+    implementation("com.arcyntech:bangladesh-kit:0.8.0")
 }
 ```
 
@@ -22,11 +22,11 @@ It is on Maven Central, so `mavenCentral()` has to be in your `repositories`.
 
 | Package | What is in it |
 | --- | --- |
-| `com.arcyntech:bangladesh-kit:0.7.1` | The three libraries below |
-| `com.arcyntech:bd-taka:0.7.1` | Taka and Bangla digits |
-| `com.arcyntech:bd-phone:0.7.1` | Mobile numbers |
-| `com.arcyntech:bangladesh-geo:0.7.1` | Places and postcodes |
-| `com.arcyntech:bangladesh-mcp:0.7.1` | An [MCP server](#mcp-server) for AI assistants |
+| `com.arcyntech:bangladesh-kit:0.8.0` | The three libraries below |
+| `com.arcyntech:bd-taka:0.8.0` | Taka and Bangla digits |
+| `com.arcyntech:bd-phone:0.8.0` | Mobile numbers |
+| `com.arcyntech:bangladesh-geo:0.8.0` | Places and postcodes |
+| `com.arcyntech:bangladesh-mcp:0.8.0` | An [MCP server](#mcp-server) for AI assistants |
 
 The import is the same for all of them:
 
@@ -107,10 +107,10 @@ The libraries share one Java package, `com.arcyntech.bangladesh`. Put them on th
 `bangladesh-mcp` gives Claude and other AI assistants the same eight tools as the [npm package](https://www.npmjs.com/package/bangladesh-mcp). It needs Java 11 or newer. With [JBang](https://www.jbang.dev) you can add it to Claude Code without a project:
 
 ```bash
-claude mcp add bangladesh -- jbang com.arcyntech:bangladesh-mcp:0.7.1
+claude mcp add bangladesh -- jbang com.arcyntech:bangladesh-mcp:0.8.0
 ```
 
-For any other MCP client, run `jbang com.arcyntech:bangladesh-mcp:0.7.1` as a stdio server.
+For any other MCP client, run `jbang com.arcyntech:bangladesh-mcp:0.8.0` as a stdio server.
 
 To put the tools in your own server, use `createServer()`, `tools` and `callTool()` from `com.arcyntech.bangladesh.mcp`.
 

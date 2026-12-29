@@ -1,6 +1,6 @@
 {
   "name": "bangladesh-geo",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Bangladesh divisions, districts, upazilas, thanas, cities, unions and postcodes with English and Bangla names, tolerant lookup and search. Zero dependencies.",
   "keywords": [
     "bangladesh",

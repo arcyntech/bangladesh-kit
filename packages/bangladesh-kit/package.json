@@ -1,6 +1,6 @@
 {
   "name": "bangladesh-kit",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Everything for Bangladeshi software in one install: Taka (৳) formatting & amount in words, +880 phone validation & operator detection, divisions, districts, upazilas, thanas, cities, unions and postcodes.",
   "keywords": [
     "bangladesh",
@@ -131,8 +131,8 @@
     "access": "public"
   },
   "dependencies": {
-    "bd-taka": "^0.7.1",
-    "bd-phone": "^0.7.1",
-    "bangladesh-geo": "^0.7.1"
+    "bd-taka": "^0.8.0",
+    "bd-phone": "^0.8.0",
+    "bangladesh-geo": "^0.8.0"
   }
 }
