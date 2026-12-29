@@ -24,7 +24,7 @@ uv run mypy
 The packages for Flutter and Kotlin are in `dart/` and `kotlin/`. Their tests need Node.js and `npm install` too, because they compare the answers:
 
 ```bash
-cd dart && dart test
+cd dart/bangladesh_kit && dart pub get && dart test   # and the same in dart/bangladesh_mcp
 cd kotlin && ./gradlew test   # Java 17 or newer
 ```
 
@@ -38,7 +38,7 @@ packages/
   bangladesh-mcp/   MCP server built on the three libraries
   bangladesh-kit/   all three libraries in one install
 python/packages/    the same five packages for Python
-dart/               one package for Flutter and Dart
+dart/               the same five packages for Flutter and Dart (Taka is bd_bdt, the name bd_taka was taken)
 kotlin/             the same five packages for Kotlin and Android
 scripts/            the release command, and the data and test cases for Dart and Kotlin
 ```
@@ -73,7 +73,7 @@ npm and PyPI need no stored tokens. They accept uploads from `release.yml` in th
 
 pub.dev and Maven Central need this setup once. Until it is done, the workflow skips them and says so.
 
-- **pub.dev:** the first version has to be uploaded by hand: `cd dart && dart pub publish`, signed in with the Google account that will own the package. Then open the package's Admin tab, turn on publishing from GitHub Actions for `arcyntech/bangladesh-kit`, and set the tag pattern to `v{{version}}`.
+- **pub.dev:** the first version of each package has to be uploaded by hand: `dart pub publish` in its folder in `dart/`, signed in with the Google account that will own the package. Then open the package's Admin tab, turn on publishing from GitHub Actions for `arcyntech/bangladesh-kit`, and set the tag pattern to `v{{version}}`.
 - **Maven Central:** sign up at [central.sonatype.com](https://central.sonatype.com), add the namespace `com.arcyntech` and verify it with the DNS record it shows. Then add four secrets to this repository: `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD` (a user token from that site), and `SIGNING_KEY` and `SIGNING_KEY_PASSWORD` (a GPG key, exported with `gpg --armor --export-secret-keys`). Publish the public half of the key to `keys.openpgp.org`.
 
 ## Good first contributions

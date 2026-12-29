@@ -7,7 +7,7 @@ import 'dart:io';
 import 'package:bangladesh_kit/bangladesh_kit.dart';
 import 'package:test/test.dart';
 
-const _script = '../scripts/mobile_cases.mjs';
+const _script = '../../scripts/mobile_cases.mjs';
 
 String _place(Place p, [List<String?> more = const []]) =>
     [p.id, p.name, p.bn, ...more.map((v) => v ?? '-'), p.aliases.join(',')].join('|');

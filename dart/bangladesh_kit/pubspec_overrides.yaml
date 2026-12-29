@@ -1,0 +1,8 @@
+# Uses the packages next to this one instead of those on pub.dev.
+dependency_overrides:
+  bangladesh_geo:
+    path: ../bangladesh_geo
+  bd_bdt:
+    path: ../bd_bdt
+  bd_phone:
+    path: ../bd_phone

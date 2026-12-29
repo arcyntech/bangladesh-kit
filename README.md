@@ -38,7 +38,7 @@ For mobile apps:
 | | Package | Notes |
 | --- | --- | --- |
 | **React Native** | the npm packages above | Works with Hermes and with old and new versions of Metro |
-| **Flutter and Dart** | [`bangladesh_kit`](./dart) | One package with everything, pure Dart, all platforms |
+| **Flutter and Dart** | [`bangladesh_kit`](./dart/bangladesh_kit) | Also five packages, on pub.dev: [`bd_bdt`](./dart/bd_bdt) for Taka, [`bd_phone`](./dart/bd_phone), [`bangladesh_geo`](./dart/bangladesh_geo) and [`bangladesh_mcp`](./dart/bangladesh_mcp). Pure Dart, all platforms |
 | **Kotlin and Android** | [`com.arcyntech:bangladesh-kit`](./kotlin) | All five packages are on Maven Central. The libraries are Java 8 bytecode |
 
 They hold the same data, and tests compare their answers with the JavaScript ones.

@@ -116,7 +116,7 @@ To put the tools in your own server, use `createServer()`, `tools` and `callTool
 
 ## Other languages
 
-The same kit is on [npm](https://www.npmjs.com/package/bangladesh-kit) for JavaScript and React Native and on [PyPI](https://pypi.org/project/bangladesh-kit/) for Python, and there is one for [Flutter](https://github.com/arcyntech/bangladesh-kit/tree/main/dart). A test checks that these packages give the same answers as the JavaScript one.
+The same kit is on [npm](https://www.npmjs.com/package/bangladesh-kit) for JavaScript and React Native and on [PyPI](https://pypi.org/project/bangladesh-kit/) for Python, and there is one for [Flutter](https://github.com/arcyntech/bangladesh-kit/tree/main/dart/bangladesh_kit). A test checks that these packages give the same answers as the JavaScript one.
 
 ## License
 

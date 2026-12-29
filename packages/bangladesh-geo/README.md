@@ -185,7 +185,7 @@ Found a mistake? [Open an issue](https://github.com/arcyntech/bangladesh-kit/iss
 
 ## Other languages
 
-The same package is on [PyPI](https://pypi.org/project/bangladesh-geo/) for Python: `pip install bangladesh-geo`. There are also versions for [Flutter](https://github.com/arcyntech/bangladesh-kit/tree/main/dart) and [Kotlin](https://github.com/arcyntech/bangladesh-kit/tree/main/kotlin). All of them give the same answers.
+The same package is on [PyPI](https://pypi.org/project/bangladesh-geo/) for Python: `pip install bangladesh-geo`. There are also versions for [Flutter](https://github.com/arcyntech/bangladesh-kit/tree/main/dart/bangladesh_geo) and [Kotlin](https://github.com/arcyntech/bangladesh-kit/tree/main/kotlin). All of them give the same answers.
 
 ## License
 

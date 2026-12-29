@@ -122,7 +122,7 @@ claude mcp add bangladesh -- npx -y bangladesh-mcp
 
 ## Other languages
 
-The same package is on [PyPI](https://pypi.org/project/bangladesh-kit/) for Python: `pip install bangladesh-kit`. There are also versions for [Flutter](https://github.com/arcyntech/bangladesh-kit/tree/main/dart) and [Kotlin](https://github.com/arcyntech/bangladesh-kit/tree/main/kotlin). All of them give the same answers.
+The same package is on [PyPI](https://pypi.org/project/bangladesh-kit/) for Python: `pip install bangladesh-kit`. There are also versions for [Flutter](https://github.com/arcyntech/bangladesh-kit/tree/main/dart/bangladesh_kit) and [Kotlin](https://github.com/arcyntech/bangladesh-kit/tree/main/kotlin). All of them give the same answers.
 
 ## Not included yet
 

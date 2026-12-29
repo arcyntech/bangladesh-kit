@@ -1,8 +1,6 @@
 /// Bangladeshi mobile numbers: check, normalize, format and mask them.
 library;
 
-import 'src/digits.dart';
-
 final _valid = RegExp(r'^01[3-9][0-9]{8}$');
 
 // Digits with spaces, dashes, dots and brackets between them, and one + before the first digit.
@@ -27,7 +25,7 @@ const _operators = {
 /// This looks only at the shape. [isValidPhone] also checks the operator prefix.
 String? normalizePhone(String? input) {
   if (input == null) return null;
-  var digits = toEnglishDigits(input);
+  var digits = _englishDigits(input);
   if (!_written.hasMatch(digits)) return null;
   digits = digits.replaceAll(RegExp('[^0-9]'), '');
   if (digits.startsWith('00')) digits = digits.substring(2);
@@ -77,3 +75,6 @@ String? maskPhone(String? input, {int visibleStart = 3, int visibleEnd = 3, Stri
   final hidden = 11 - visibleStart - visibleEnd;
   return number.substring(0, visibleStart) + char * hidden + number.substring(11 - visibleEnd);
 }
+
+String _englishDigits(String text) =>
+    text.replaceAllMapped(RegExp('[০-৯]'), (m) => String.fromCharCode(m[0]!.codeUnitAt(0) - 0x9b6));

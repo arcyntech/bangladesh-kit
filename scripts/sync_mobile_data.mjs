@@ -1,5 +1,5 @@
 // Writes the data of the Dart and Kotlin packages from the JavaScript packages, so all of them
-// always hold the same names, and the MCP tools of the Kotlin server. Run it after a change:
+// always hold the same names, and the MCP tools of their servers. Run it after a change:
 //
 //   node scripts/sync_mobile_data.mjs
 //
@@ -62,7 +62,7 @@ function chunks(blocks) {
 
 for (const [name, blocks] of Object.entries(DATA)) {
   const file = name.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`);
-  write(`dart/lib/src/data/${file}.dart`, `${HEADER}\n/// Read it with rows.dart.\nconst ${name}Data = '''\n${blocks.join('\n')}\n''';\n`);
+  write(`dart/bangladesh_geo/lib/src/data/${file}.dart`, `${HEADER}\n/// Read it with rows.dart.\nconst ${name}Data = '''\n${blocks.join('\n')}\n''';\n`);
   const upper = name[0].toUpperCase() + name.slice(1);
   write(
     `kotlin/bangladesh-geo/src/main/kotlin/com/arcyntech/bangladesh/${upper}Data.kt`,
@@ -76,4 +76,8 @@ const definitions = tools.map(({ name, description, inputSchema }) => ({ name, d
 write(
   'kotlin/bangladesh-mcp/src/main/resources/com/arcyntech/bangladesh/mcp/tools.json',
   `${JSON.stringify(definitions, null, 2)}\n`,
+);
+write(
+  'dart/bangladesh_mcp/lib/src/tools_data.dart',
+  `${HEADER}\n/// The definitions of the tools, as JSON.\nconst toolsData = r'''\n${JSON.stringify(definitions, null, 2)}\n''';\n`,
 );

@@ -1,5 +1,4 @@
 import 'data/postcodes.dart';
-import 'digits.dart';
 import 'districts.dart';
 import 'match.dart';
 import 'places.dart';
@@ -28,14 +27,14 @@ List<Postcode> postcodes({String? district}) {
 
 /// Looks up a code: `1207`, `১২০৭` or `Dhaka-1207`. Null when it is not in the list.
 Postcode? findPostcode(String? value) {
-  final codes = RegExp('[0-9]+').allMatches(toEnglishDigits(value ?? '')).toList();
+  final codes = RegExp('[0-9]+').allMatches(_englishDigits(value ?? '')).toList();
   return codes.length == 1 ? _byCode[codes.single[0]] : null;
 }
 
 /// Searches by the name of the post office or by the first digits of the code. Best match first.
 List<Postcode> searchPostcodes(String? query, {String? district, int limit = 20}) {
   final list = postcodes(district: district);
-  final q = key(toEnglishDigits(query ?? ''));
+  final q = key(_englishDigits(query ?? ''));
   if (q.isEmpty) return [];
   if (RegExp(r'^[0-9]+$').hasMatch(q)) {
     return list.where((p) => p.code.startsWith(q)).take(limit).toList();
@@ -56,3 +55,6 @@ List<Postcode> searchPostcodes(String? query, {String? district, int limit = 20}
     for (var r = 0; r < 5; r++) ...list.where((p) => ranks[p] == r),
   ].take(limit).toList();
 }
+
+String _englishDigits(String text) =>
+    text.replaceAllMapped(RegExp('[০-৯]'), (m) => String.fromCharCode(m[0]!.codeUnitAt(0) - 0x9b6));

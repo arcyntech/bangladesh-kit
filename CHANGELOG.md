@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Flutter and Dart
+- The Flutter package is now five packages on pub.dev, the same as in the other languages: `bd_bdt` (Taka), `bd_phone`, `bangladesh_geo`, `bangladesh_mcp` and `bangladesh_kit`. Taka has another name here because `bd_taka` belongs to another project. `bangladesh_kit` brings in the three libraries, so nothing changes for you if you already use it.
+- New: `bangladesh_mcp` for Dart, an MCP server with the same eight tools as the npm and PyPI packages.
+
+The packages for the other languages have not changed.
+
 ## [0.8.0] — 2026-12-29
 
 ### Kotlin and Android

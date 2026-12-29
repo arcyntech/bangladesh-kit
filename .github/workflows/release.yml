@@ -36,7 +36,9 @@ jobs:
       - run: for dir in packages/*; do uv build "$dir" --out-dir "dist/${dir##*/}"; done
         working-directory: python
       - uses: dart-lang/setup-dart@v1.9.0
-      - run: dart pub get && dart test && dart analyze --fatal-infos
+      - run: for dir in */; do (cd "$dir" && dart pub get && dart analyze --fatal-infos) || exit 1; done
+        working-directory: dart
+      - run: for dir in bangladesh_kit bangladesh_mcp; do (cd "$dir" && dart test) || exit 1; done
         working-directory: dart
       - uses: actions/setup-java@v6.3.0
         with:
@@ -138,18 +140,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: dart-lang/setup-dart@v1.9.0
+      # The libraries go out before the two packages that depend on them.
       - name: Publish to pub.dev
         run: |
-          api=https://pub.dev/api/packages/bangladesh_kit
-          status=$(curl -s -o /dev/null -w '%{http_code}' "$api")
-          if [ "$status" = 404 ]; then
-            echo "::warning::bangladesh_kit is not on pub.dev yet. Upload the first version by hand."
-          elif [ "$(curl -s -o /dev/null -w '%{http_code}' "$api/versions/${GITHUB_REF_NAME#v}")" = 200 ]; then
-            echo "This version is already on pub.dev"
-          else
-            dart pub get
-            dart pub publish --force
-          fi
+          for package in bd_bdt bd_phone bangladesh_geo bangladesh_kit bangladesh_mcp; do
+            api=https://pub.dev/api/packages/$package
+            status=$(curl -s -o /dev/null -w '%{http_code}' "$api")
+            if [ "$status" = 404 ]; then
+              echo "::warning::$package is not on pub.dev yet. Upload the first version by hand."
+            elif [ "$(curl -s -o /dev/null -w '%{http_code}' "$api/versions/${GITHUB_REF_NAME#v}")" = 200 ]; then
+              echo "$package ${GITHUB_REF_NAME#v} is already on pub.dev"
+            else
+              (cd "$package" && dart pub get && dart pub publish --force)
+            fi
+          done
 
   maven:
     name: Maven Central

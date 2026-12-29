@@ -8,7 +8,7 @@
 import { execFileSync, execSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { currentVersion, filesAt, nextVersion, read, releaseChangelog } from './versions.mjs';
+import { DART, currentVersion, filesAt, nextVersion, read, releaseChangelog } from './versions.mjs';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 
@@ -54,7 +54,7 @@ function main() {
 
   const changed = filesAt(version);
   changed['CHANGELOG.md'] = releaseChangelog(read('CHANGELOG.md'), version, new Date().toISOString().slice(0, 10));
-  changed['dart/CHANGELOG.md'] = changed['CHANGELOG.md']; // pub.dev shows it.
+  for (const name of DART) changed[`dart/${name}/CHANGELOG.md`] = changed['CHANGELOG.md']; // pub.dev shows it.
 
   const paths = [...Object.keys(changed), ...GENERATED];
   const before = Object.fromEntries(paths.map((file) => [file, read(file)]));

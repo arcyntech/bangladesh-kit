@@ -6,7 +6,7 @@ Taka amounts, mobile numbers and places of Bangladesh for Flutter and Dart. It r
 - **Mobile numbers:** normalize, check, format and mask them, and see the operator.
 - **Places:** divisions, districts, upazilas, thanas, city corporations, metropolitan areas, municipalities, unions and postcodes, with English and Bangla names.
 
-Pure Dart with no dependencies. It works offline and on every platform Flutter supports.
+Pure Dart, with no dependencies outside this project. It works offline and on every platform Flutter supports.
 
 ## Install
 
@@ -18,7 +18,12 @@ flutter pub add bangladesh_kit
 import 'package:bangladesh_kit/bangladesh_kit.dart';
 ```
 
-To import one part, use `taka.dart`, `phone.dart` or `geo.dart`.
+To import one part, use `taka.dart`, `phone.dart` or `geo.dart`. Each part is also a package of its own:
+
+- [`bd_bdt`](https://pub.dev/packages/bd_bdt): Taka and Bangla digits
+- [`bd_phone`](https://pub.dev/packages/bd_phone): mobile numbers
+- [`bangladesh_geo`](https://pub.dev/packages/bangladesh_geo): places and postcodes
+- [`bangladesh_mcp`](https://pub.dev/packages/bangladesh_mcp): an MCP server for AI assistants
 
 ## Taka
 
@@ -85,7 +90,7 @@ Where the data comes from, and what is checked, is described in the [`bangladesh
 
 ## Other languages
 
-The same kit is on [npm](https://www.npmjs.com/package/bangladesh-kit) for JavaScript and React Native and on [PyPI](https://pypi.org/project/bangladesh-kit/) for Python, and there is one for [Kotlin](https://github.com/arcyntech/bangladesh-kit/tree/main/kotlin). A test checks that this package gives the same answers as the JavaScript one.
+The same kit is on [npm](https://www.npmjs.com/package/bangladesh-kit) for JavaScript and React Native and on [PyPI](https://pypi.org/project/bangladesh-kit/) for Python, and on Maven Central for [Kotlin](https://github.com/arcyntech/bangladesh-kit/tree/main/kotlin). A test checks that this package gives the same answers as the JavaScript one.
 
 ## License
 

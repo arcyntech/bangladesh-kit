@@ -10,8 +10,12 @@ test('the packages of every language have the same version', () => {
 
 test('a new version reaches every file', () => {
   const files = filesAt('9.8.7');
-  assert.equal(Object.keys(files).length, 15);
-  for (const [file, text] of Object.entries(files)) {
+  assert.equal(Object.keys(files).length, 20);
+  const { 'dart/bangladesh_mcp/lib/src/version.dart': dartVersion, ...rest } = files;
+  assert.match(dartVersion, /packageVersion = '9\.8\.7'/);
+  assert.equal(files['dart/bangladesh_kit/pubspec.yaml'].match(/: \^9\.8\.7$/gm).length, 3);
+  assert.match(files['dart/bangladesh_mcp/pubspec.yaml'], /dart_mcp: \^0\.5/);
+  for (const [file, text] of Object.entries(rest)) {
     assert.match(text, file.endsWith('.md') ? /bangladesh-kit:9\.8\.7"/ : /^\s*"?version"?\s*[:=] ?"?9\.8\.7"?/m, file);
   }
   assert.equal(JSON.parse(files['packages/bangladesh-mcp/package.json']).dependencies['bd-phone'], '^9.8.7');

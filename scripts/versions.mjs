@@ -7,6 +7,9 @@ const REPO = 'https://github.com/arcyntech/bangladesh-kit';
 
 export const read = (file) => readFileSync(new URL(file, ROOT), 'utf8');
 
+/** The packages on pub.dev, in the order they have to be published. bd_taka belongs to someone else. */
+export const DART = ['bd_bdt', 'bd_phone', 'bangladesh_geo', 'bangladesh_kit', 'bangladesh_mcp'];
+
 export const currentVersion = () => JSON.parse(read('package.json')).version;
 
 /** Every versioned file as it should look at this version: { path: text }. */
@@ -37,7 +40,13 @@ export function filesAt(version) {
       .replace(/^version = ".*"$/m, `version = "${version}"`)
       .replace(/"([\w-]+)~=[\d.]+/g, (pin, dependency) => (names.includes(dependency) ? `"${dependency}~=${version}` : pin));
   }
-  files['dart/pubspec.yaml'] = read('dart/pubspec.yaml').replace(/^version: .*$/m, `version: ${version}`);
+  for (const name of DART) {
+    const file = `dart/${name}/pubspec.yaml`;
+    files[file] = read(file)
+      .replace(/^version: .*$/m, `version: ${version}`)
+      .replace(/^  (\w+): \^[\d.]+$/gm, (line, dependency) => (DART.includes(dependency) ? `  ${dependency}: ^${version}` : line));
+  }
+  files['dart/bangladesh_mcp/lib/src/version.dart'] = read('dart/bangladesh_mcp/lib/src/version.dart').replace(/'[\d.]+'/, `'${version}'`);
   files['kotlin/gradle.properties'] = read('kotlin/gradle.properties').replace(/^version=.*$/m, `version=${version}`);
   files['kotlin/README.md'] = read('kotlin/README.md').replace(/(com\.arcyntech:[\w-]+:)[\d.]+/g, `$1${version}`);
   return files;

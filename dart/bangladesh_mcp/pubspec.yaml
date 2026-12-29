@@ -1,0 +1,29 @@
+name: bangladesh_mcp
+description: >-
+  An MCP server that gives AI assistants tools for Taka amounts, Bangladeshi mobile numbers, places
+  and postcodes, in English and Bangla.
+version: 0.8.0
+homepage: https://arcyntech.com
+repository: https://github.com/arcyntech/bangladesh-kit/tree/main/dart/bangladesh_mcp
+issue_tracker: https://github.com/arcyntech/bangladesh-kit/issues
+topics:
+  - bangladesh
+  - bangla
+  - mcp
+  - ai
+
+environment:
+  sdk: ^3.7.0
+
+dependencies:
+  bangladesh_geo: ^0.8.0
+  bd_bdt: ^0.8.0
+  bd_phone: ^0.8.0
+  dart_mcp: ^0.5.2
+
+executables:
+  bangladesh_mcp:
+
+dev_dependencies:
+  lints: '>=3.0.0 <7.0.0'
+  test: ^1.24.0

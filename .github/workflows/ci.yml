@@ -75,14 +75,21 @@ jobs:
       - uses: dart-lang/setup-dart@v1.9.0
         with:
           sdk: ${{ matrix.dart }}
-      - run: dart pub get
+      - run: for dir in bd_bdt bd_phone bangladesh_geo bangladesh_kit; do (cd "$dir" && dart pub get) || exit 1; done
       - run: dart test
+        working-directory: dart/bangladesh_kit
+      # The MCP server needs a newer Dart than the libraries.
+      - run: dart pub get && dart test
+        if: matrix.dart == 'stable'
+        working-directory: dart/bangladesh_mcp
       - name: Check style, comments and package contents
         if: matrix.dart == 'stable'
         run: |
-          dart format --output=none --set-exit-if-changed .
-          dart analyze --fatal-infos
-          dart pub publish --dry-run
+          for dir in */; do
+            echo "::group::$dir"
+            (cd "$dir" && dart format --output=none --set-exit-if-changed . && dart analyze --fatal-infos && dart pub publish --dry-run) || exit 1
+            echo "::endgroup::"
+          done
 
   kotlin:
     name: Kotlin
