@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "bangladesh-mcp"
-version = "0.6.1"
+version = "0.7.0"
 description = "MCP server for Bangladesh: Taka formatting and amounts in words, mobile number checks, and lookup of districts, upazilas, thanas, cities, unions and postcodes, for Claude and any MCP client."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -23,9 +23,9 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  "bd-taka~=0.6.1",
-  "bd-phone~=0.6.1",
-  "bangladesh-geo~=0.6.1",
+  "bd-taka~=0.7.0",
+  "bd-phone~=0.7.0",
+  "bangladesh-geo~=0.7.0",
   "anyio>=4",
   "mcp>=2.4.1,<3",
 ]

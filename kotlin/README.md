@@ -12,7 +12,7 @@ Works offline, in Android apps and on any JVM from Java 8, with Kotlin 2.0 or ne
 
 ```kotlin
 dependencies {
-    implementation("com.arcyntech:bangladesh-kit:0.6.1")
+    implementation("com.arcyntech:bangladesh-kit:0.7.0")
 }
 ```
 

@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-29
+
 ### bangladesh-geo and bangladesh-kit (JavaScript and Python)
 - 13 city corporations, 8 metropolitan areas and 332 municipalities, in `bangladesh-geo/cities` and `bangladesh_geo.cities`. Short names such as `DNCC` and `DMP` work too.
 - 4,567 unions, in `bangladesh-geo/unions` and `bangladesh_geo.unions`.
@@ -95,6 +97,7 @@ First public release.
 ### bangladesh-mcp 0.1.0
 - MCP stdio server with tools `taka_format`, `taka_in_words`, `phone_validate`, `geo_lookup`, `geo_list_districts`.
 
+[0.7.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.7.0
 [0.6.1]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.6.1
 [0.6.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.6.0
 [0.5.0]: https://github.com/arcyntech/bangladesh-kit/releases/tag/v0.5.0
