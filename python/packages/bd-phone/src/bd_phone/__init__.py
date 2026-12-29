@@ -41,6 +41,9 @@ OPERATORS: Mapping[str, str] = MappingProxyType(
 
 _BANGLA_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
 _NOT_DIGIT = re.compile(r"[^0-9]")
+# Digits with spaces, dashes, dots and brackets between them, and one + before the first digit.
+_SEPARATORS = r"\t-\r \u00a0\u2000-\u2015\u2028-\u202f\u205f-\u2069\u2212\u3000\ufeff().\[\]-"
+_WRITTEN = re.compile(rf"[{_SEPARATORS}]*(?:\+[{_SEPARATORS}]*)?[0-9][0-9{_SEPARATORS}]*")
 _SHAPE = re.compile(r"01[0-9]{9}")
 _VALID = re.compile(r"01[3-9][0-9]{8}")
 
@@ -61,7 +64,8 @@ def normalize(value: object) -> str | None:
     """Return the 11-digit local form (``01XXXXXXXXX``), or ``None``.
 
     Accepts ``+880``, ``880``, ``88`` and ``00880`` prefixes, a missing leading
-    zero, separators and Bangla digits. Whole numbers work too, including floats
+    zero, spaces, dashes, dots, brackets and Bangla digits. Text with anything else
+    in it, such as letters, gives ``None``. Whole numbers work too, including floats
     such as ``1712345678.0``, which is how spreadsheets often load phone columns.
 
     Only the shape is checked here. Use :func:`is_valid` to check the prefix.
@@ -77,7 +81,10 @@ def normalize(value: object) -> str | None:
     else:
         return None
 
-    digits = _NOT_DIGIT.sub("", text.translate(_BANGLA_DIGITS))
+    text = text.translate(_BANGLA_DIGITS)
+    if not _WRITTEN.fullmatch(text):
+        return None
+    digits = _NOT_DIGIT.sub("", text)
     digits = digits.removeprefix("00")  # 00880… international dialing prefix
     if len(digits) == 13 and digits.startswith("880"):
         digits = digits[3:]

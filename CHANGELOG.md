@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Mobile numbers, in every language
+- Fixed: a number with letters or other characters around or inside it was accepted. `isValid('abc01712345678x')` gave `true`, and `normalize` dropped the letters without saying so. Now only digits, spaces, dashes, dots, brackets and one `+` at the start are allowed, and anything else gives `false` or `null`. If you pass text such as `Phone: 01712345678`, take the number out of it first.
+
 ## [0.7.0] — 2026-12-29
 
 ### bangladesh-geo and bangladesh-kit (JavaScript and Python)

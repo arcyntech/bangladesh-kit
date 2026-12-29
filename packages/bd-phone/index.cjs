@@ -7,6 +7,9 @@
 
 const VALID_RE = /^01[3-9]\d{8}$/;
 
+/** Digits with spaces, dashes, dots and brackets between them, and one + before the first digit. */
+const WRITTEN_RE = /^[\t-\r \u00a0\u2000-\u2015\u2028-\u202f\u205f-\u2069\u2212\u3000\ufeff().\[\]-]*(?:\+[\t-\r \u00a0\u2000-\u2015\u2028-\u202f\u205f-\u2069\u2212\u3000\ufeff().\[\]-]*)?[0-9][0-9\t-\r \u00a0\u2000-\u2015\u2028-\u202f\u205f-\u2069\u2212\u3000\ufeff().\[\]-]*$/;
+
 /**
  * Operator by prefix (original allocation). Since Mobile Number Portability (2018)
  * a number may have moved to another operator — this is the prefix owner, not a live lookup.
@@ -28,6 +31,7 @@ function toAsciiDigits(s) {
 /**
  * Normalize any common way of writing a BD mobile number to the 11-digit local form.
  * normalize("+880 1712-345678") → "01712345678". Returns null if it cannot be a BD mobile number.
+ * Text with anything else in it, such as letters, gives null.
  * Note: the result is shape-normalized only; use isValid() to check the operator prefix.
  * @param {string|number} input
  * @returns {string|null}
@@ -35,7 +39,9 @@ function toAsciiDigits(s) {
 function normalize(input) {
   if (typeof input === 'number') input = Number.isSafeInteger(input) ? String(input) : '';
   if (typeof input !== 'string') return null;
-  let digits = toAsciiDigits(input).replace(/\D/g, '');
+  let digits = toAsciiDigits(input);
+  if (!WRITTEN_RE.test(digits)) return null;
+  digits = digits.replace(/\D/g, '');
   if (digits.startsWith('00')) digits = digits.slice(2); // 00880… international dialing prefix
   if (digits.length === 13 && digits.startsWith('880')) digits = digits.slice(3);
   else if (digits.length === 12 && digits.startsWith('88')) digits = digits.slice(2); // "8801…"

@@ -34,7 +34,7 @@ parse('+880 1912-345678');
 
 | Function | Returns | Notes |
 | --- | --- | --- |
-| `normalize(input)` | `string \| null` | 11-digit local form `01XXXXXXXXX`. Strips spaces, dashes, dots, brackets; handles `+880`, `880`, `88`, `00880`, a missing leading `0`, and Bangla digits. `null` if the input cannot be a BD mobile number. |
+| `normalize(input)` | `string \| null` | 11-digit local form `01XXXXXXXXX`. Strips spaces, dashes, dots, brackets; handles `+880`, `880`, `88`, `00880`, a missing leading `0`, and Bangla digits. `null` if the input cannot be a BD mobile number, or has letters or other characters in it. |
 | `isValid(input)` | `boolean` | `normalize(input)` matches `^01[3-9]\d{8}$`. |
 | `toE164(input)` | `string \| null` | `+8801XXXXXXXXX`, or `null` when invalid. |
 | `operator(input)` | `Operator \| null` | By prefix — see the table below. |

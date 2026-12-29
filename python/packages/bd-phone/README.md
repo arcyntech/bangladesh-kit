@@ -43,7 +43,7 @@ Landlines are not included yet.
 
 | Function | Returns | Notes |
 | --- | --- | --- |
-| `normalize(value)` | `str` or `None` | The 11-digit form, `01XXXXXXXXX`. Accepts `+880`, `880`, `00880`, a missing first `0`, spaces, dashes and Bangla digits. |
+| `normalize(value)` | `str` or `None` | The 11-digit form, `01XXXXXXXXX`. Accepts `+880`, `880`, `00880`, a missing first `0`, spaces, dashes, dots, brackets and Bangla digits. `None` for text with anything else in it, such as `call 01712345678`. |
 | `is_valid(value)` | `bool` | `True` for 013 to 019. |
 | `to_e164(value)` | `str` or `None` | `+8801XXXXXXXXX`. |
 | `operator(value)` | `str` or `None` | Grameenphone (013, 017), Banglalink (014, 019), Teletalk (015) or Robi (016, 018). |
@@ -64,7 +64,7 @@ class Customer(models.Model):
     phone = models.CharField(max_length=20, unique=True, validators=[validate_phone])
 ```
 
-A `ModelSerializer` picks the validator up from the model. It accepts every way of writing a number that `is_valid` does, but not text with letters in it, such as `call 01712345678`. The error code is `invalid_phone`.
+A `ModelSerializer` picks the validator up from the model. It accepts every way of writing a number that `is_valid` does. The error code is `invalid_phone`.
 
 A validator checks a value but cannot change it, so `01712-345678` and `+8801712345678` would be stored as two different customers. To store one form of each number, convert it with `to_e164`.
 

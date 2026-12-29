@@ -95,6 +95,16 @@ for (let i = 0; i < 400; i++) {
   const number = `${pick(['', '0', '880', '+880', '88', '+88 0', '00880', '0088'])}1${random(10)}${Array.from({ length: pick([7, 8, 8, 8, 9]) }, () => random(10)).join('')}`;
   phones.push(random(3) ? number : bangla(number));
 }
+// The same numbers with other characters in them. Some are allowed, such as spaces and dashes.
+const extra = [' ', '-', '.', '(', ')', '[', ']', '+', '\u00a0', '\u2011', '\u2013', '\u202a', '\u200b', '\ufeff', 'x', 'O', 'ক', '\u09bf', '$', '#', ',', '/', '_', '😀', '٣'];
+for (let i = 0; i < 400; i++) {
+  let text = pick(phones);
+  for (let n = 1 + random(3); n > 0; n--) {
+    const at = random(text.length + 1);
+    text = text.slice(0, at) + pick(extra) + text.slice(at);
+  }
+  phones.push(text);
+}
 for (const p of phones) {
   add('normalizePhone', [p], phone.normalize(p));
   add('phoneToE164', [p], phone.toE164(p));

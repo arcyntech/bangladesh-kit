@@ -33,6 +33,22 @@ describe('normalize', () => {
       assert.equal(normalize(input), null, String(input));
     }
   });
+  test('rejects letters and other characters around or inside a number', () => {
+    for (const input of [
+      'abc01712345678x', '01712345678x', 'call 01712345678', 'tel:01712345678', 'ফোন ০১৭১২৩৪৫৬৭৮', '০১৭১২৩৪৫৬৭৮টি',
+      '01712O345678', '01712$345678', '#01712345678', '01712,345678', '01712+345678', '++8801712345678', '01712345678+',
+    ]) {
+      assert.equal(normalize(input), null, input);
+      assert.equal(isValid(input), false, input);
+      assert.equal(toE164(input), null, input);
+      assert.equal(parse(input).valid, false, input);
+    }
+  });
+  test('accepts the spaces and dashes that come with copied text', () => {
+    for (const input of ['\u202a+880 1712-345678\u202c', '01712\u00a0345678', '01712\u2011345678', '01712–345678', '[017] 1234.5678', '01712345678\n']) {
+      assert.equal(normalize(input), '01712345678', JSON.stringify(input));
+    }
+  });
   test('normalizes shape even for unassigned prefixes (validity is separate)', () => {
     assert.equal(normalize('01212345678'), '01212345678');
     assert.equal(isValid('01212345678'), false);

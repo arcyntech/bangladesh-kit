@@ -5,6 +5,11 @@ import 'src/digits.dart';
 
 final _valid = RegExp(r'^01[3-9][0-9]{8}$');
 
+// Digits with spaces, dashes, dots and brackets between them, and one + before the first digit.
+const _separators =
+    r'\t-\r \u00a0\u2000-\u2015\u2028-\u202f\u205f-\u2069\u2212\u3000\ufeff().\[\]-';
+final _written = RegExp('^[$_separators]*(?:\\+[$_separators]*)?[0-9][0-9$_separators]*\$');
+
 const _operators = {
   '013': 'Grameenphone',
   '014': 'Banglalink',
@@ -16,12 +21,15 @@ const _operators = {
 };
 
 /// The 11 digits of a number written in any common way: `+880 1712-345678` and `০১৭১২৩৪৫৬৭৮`
-/// both give `01712345678`. Null when it cannot be a mobile number.
+/// both give `01712345678`. Null when it cannot be a mobile number,
+/// or has letters or other characters in it.
 ///
 /// This looks only at the shape. [isValidPhone] also checks the operator prefix.
 String? normalizePhone(String? input) {
   if (input == null) return null;
-  var digits = toEnglishDigits(input).replaceAll(RegExp('[^0-9]'), '');
+  var digits = toEnglishDigits(input);
+  if (!_written.hasMatch(digits)) return null;
+  digits = digits.replaceAll(RegExp('[^0-9]'), '');
   if (digits.startsWith('00')) digits = digits.substring(2);
   if (digits.length == 13 && digits.startsWith('880')) {
     digits = digits.substring(3);

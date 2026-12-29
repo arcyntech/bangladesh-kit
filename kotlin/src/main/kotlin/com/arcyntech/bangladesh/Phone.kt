@@ -4,6 +4,10 @@ package com.arcyntech.bangladesh
 
 private val VALID = Regex("01[3-9][0-9]{8}")
 
+// Digits with spaces, dashes, dots and brackets between them, and one + before the first digit.
+private const val SEPARATORS = "\\t-\\r \\u00a0\\u2000-\\u2015\\u2028-\\u202f\\u205f-\\u2069\\u2212\\u3000\\ufeff().\\[\\]-"
+private val WRITTEN = Regex("[$SEPARATORS]*(?:\\+[$SEPARATORS]*)?[0-9][0-9$SEPARATORS]*")
+
 private val OPERATORS = mapOf(
     "013" to "Grameenphone",
     "014" to "Banglalink",
@@ -18,13 +22,16 @@ private fun validOrNull(input: String?): String? = normalizePhone(input)?.takeIf
 
 /**
  * The 11 digits of a number written in any common way: `+880 1712-345678` and `০১৭১২৩৪৫৬৭৮` both
- * give `01712345678`. Null when it cannot be a mobile number.
+ * give `01712345678`. Null when it cannot be a mobile number, or has letters or
+ * other characters in it.
  *
  * This looks only at the shape. [isValidPhone] also checks the operator prefix.
  */
 public fun normalizePhone(input: String?): String? {
     if (input == null) return null
-    var digits = toEnglishDigits(input).filter { it in '0'..'9' }.removePrefix("00")
+    val text = toEnglishDigits(input)
+    if (!WRITTEN.matches(text)) return null
+    var digits = text.filter { it in '0'..'9' }.removePrefix("00")
     if (digits.length == 13 && digits.startsWith("880")) {
         digits = digits.drop(3)
     } else if (digits.length == 12 && digits.startsWith("88")) {

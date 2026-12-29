@@ -24,6 +24,10 @@ pytestmark = pytest.mark.skipif(
 )
 
 
+# Spaces, dashes, dots and brackets are allowed in a number. The rest are not.
+PHONE_CHARACTERS = [" ", "-", ".", "(", ")", "\u00a0", "\u2013", "\u202a", "\ufeff", "\n", "+", "x", "ক", "$", ",", "/"]
+
+
 def make_phones(rng):
     out = ["", "abc", "00", "0", "88", "880", "٠١٧١٢٣٤٥٦٧٨", 1712345678, 8801712345678, -1712345678]
     for _ in range(3000):
@@ -34,7 +38,7 @@ def make_phones(rng):
             number = number.translate(str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯"))
         for _ in range(rng.randrange(4)):
             at = rng.randrange(len(number) + 1)
-            number = number[:at] + rng.choice([" ", "-", ".", "(", ")", "\u00a0", "x"]) + number[at:]
+            number = number[:at] + rng.choice(PHONE_CHARACTERS) + number[at:]
         out.append(number)
     return out
 

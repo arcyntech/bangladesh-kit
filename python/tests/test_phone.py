@@ -36,6 +36,22 @@ def test_normalize_rejects(value):
     assert phone.is_valid(value) is False
 
 
+@pytest.mark.parametrize(
+    "value",
+    ["abc01712345678x", "01712345678x", "call 01712345678", "tel:01712345678", "ফোন ০১৭১২৩৪৫৬৭৮"]
+    + ["01712O345678", "01712$345678", "#01712345678", "01712,345678", "01712+345678", "++8801712345678"],
+)
+def test_rejects_letters_and_other_characters(value):
+    assert phone.normalize(value) is None
+    assert phone.is_valid(value) is False
+    assert phone.to_e164(value) is None
+
+
+@pytest.mark.parametrize("value", ["\u202a+880 1712-345678\u202c", "01712\u00a0345678", "01712–345678", "[017] 1234.5678"])
+def test_accepts_spaces_and_dashes_from_copied_text(value):
+    assert phone.normalize(value) == "01712345678"
+
+
 def test_normalize_rejects_huge_integers():
     assert phone.normalize(10**5000) is None
     assert phone.normalize(-(10**5000)) is None
