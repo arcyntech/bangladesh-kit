@@ -1,5 +1,5 @@
 // Writes the data of the Dart and Kotlin packages from the JavaScript packages, so all of them
-// always hold the same names. Run it after a data change:
+// always hold the same names, and the MCP tools of the Kotlin server. Run it after a change:
 //
 //   node scripts/sync_mobile_data.mjs
 //
@@ -10,6 +10,7 @@ import areas from '../packages/bangladesh-geo/areas.cjs';
 import cities from '../packages/bangladesh-geo/cities.cjs';
 import post from '../packages/bangladesh-geo/postcodes.cjs';
 import un from '../packages/bangladesh-geo/unions.cjs';
+import { tools } from '../packages/bangladesh-mcp/src/tools.mjs';
 
 const row = (...fields) =>
   fields
@@ -64,9 +65,15 @@ for (const [name, blocks] of Object.entries(DATA)) {
   write(`dart/lib/src/data/${file}.dart`, `${HEADER}\n/// Read it with rows.dart.\nconst ${name}Data = '''\n${blocks.join('\n')}\n''';\n`);
   const upper = name[0].toUpperCase() + name.slice(1);
   write(
-    `kotlin/src/main/kotlin/com/arcyntech/bangladesh/${upper}Data.kt`,
+    `kotlin/bangladesh-geo/src/main/kotlin/com/arcyntech/bangladesh/${upper}Data.kt`,
     `${HEADER}\npackage com.arcyntech.bangladesh\n\ninternal object ${upper}Data {\n    val text: List<String> = listOf(\n${chunks(blocks)
       .map((c) => `"""\n${c}\n""",\n`)
       .join('')}    )\n}\n`,
   );
 }
+
+const definitions = tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema }));
+write(
+  'kotlin/bangladesh-mcp/src/main/resources/com/arcyntech/bangladesh/mcp/tools.json',
+  `${JSON.stringify(definitions, null, 2)}\n`,
+);

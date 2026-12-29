@@ -39,7 +39,7 @@ For mobile apps:
 | --- | --- | --- |
 | **React Native** | the npm packages above | Works with Hermes and with old and new versions of Metro |
 | **Flutter and Dart** | [`bangladesh_kit`](./dart) | One package with everything, pure Dart, all platforms |
-| **Kotlin and Android** | [`com.arcyntech:bangladesh-kit`](./kotlin) | One library with everything, Java 8 bytecode |
+| **Kotlin and Android** | [`com.arcyntech:bangladesh-kit`](./kotlin) | All five packages are on Maven Central. The libraries are Java 8 bytecode |
 
 They hold the same data, and tests compare their answers with the JavaScript ones.
 

@@ -1,1 +1,3 @@
-rootProject.name = 'bangladesh-kit'
+rootProject.name = 'bangladesh'
+
+include 'bd-taka', 'bd-phone', 'bangladesh-geo', 'bangladesh-mcp', 'bangladesh-kit'

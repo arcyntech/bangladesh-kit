@@ -39,7 +39,7 @@ packages/
   bangladesh-kit/   all three libraries in one install
 python/packages/    the same five packages for Python
 dart/               one package for Flutter and Dart
-kotlin/             one library for Kotlin and Android
+kotlin/             the same five packages for Kotlin and Android
 scripts/            the release command, and the data and test cases for Dart and Kotlin
 ```
 
@@ -49,7 +49,7 @@ scripts/            the release command, and the data and test cases for Dart an
 - **Tests with every change.** We use the built-in `node:test` runner, and pytest for Python. Cover edge cases (0, negatives, very large numbers, Bangla digits, malformed input).
 - **Keep the types in sync.** If you change the public API, update `index.d.mts` (ESM) and `index.d.ts` / `index.d.cts` (CommonJS, identical files — a test checks this).
 - **Keep JavaScript and Python the same.** If you change what a JavaScript package does, change `python/` too. After editing place names, Bangla number words or MCP tool descriptions, run `node python/scripts/sync_data.mjs`. A test fails if the two differ.
-- **Flutter and Kotlin too.** After editing place names, also run `node scripts/sync_mobile_data.mjs`, and change `dart/` and `kotlin/` when you change what a function does.
+- **Flutter and Kotlin too.** After editing place names or MCP tool descriptions, also run `node scripts/sync_mobile_data.mjs`, and change `dart/` and `kotlin/` when you change what a function does.
 - **Cite sources for data.** Bangla number words, place names and operator prefixes must be backed by a reliable source (government sites, BBS, BTRC, a standard dictionary). Link it in the PR.
 - **Keep it small.** These are building blocks. Prefer a focused function with clear options over a framework.
 

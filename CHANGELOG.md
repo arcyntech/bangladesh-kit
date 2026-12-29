@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Kotlin and Android
+- The Kotlin library is now five packages on Maven Central, the same as on npm and PyPI: `bd-taka`, `bd-phone`, `bangladesh-geo`, `bangladesh-mcp` and `bangladesh-kit`, all under `com.arcyntech`. `bangladesh-kit` brings in the first three, so nothing changes for you if you already use it.
+- New: `bangladesh-mcp` for the JVM, an MCP server with the same eight tools as the npm and PyPI packages. Run it with `jbang com.arcyntech:bangladesh-mcp:<version>`.
+
+The packages for the other languages have not changed.
+
 ## [0.7.1] — 2026-12-29
 
 ### Mobile numbers, in every language

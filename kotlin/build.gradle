@@ -5,69 +5,85 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
-    id 'org.jetbrains.kotlin.jvm' version '2.4.21'
-    id 'com.vanniktech.maven.publish' version '0.37.0'
+    id 'org.jetbrains.kotlin.jvm' version '2.4.21' apply false
+    id 'com.vanniktech.maven.publish' version '0.37.0' apply false
 }
 
-repositories {
-    mavenCentral()
-}
+subprojects {
+    apply plugin: 'org.jetbrains.kotlin.jvm'
+    apply plugin: 'com.vanniktech.maven.publish'
 
-dependencies {
-    testImplementation 'org.jetbrains.kotlin:kotlin-test'
-}
-
-// Older than the compiler, so that apps on an older Kotlin and Android can use the library.
-kotlin {
-    explicitApi()
-    coreLibrariesVersion = '2.1.21'
-    compilerOptions {
-        jvmTarget = JvmTarget.JVM_1_8
-        languageVersion = KotlinVersion.KOTLIN_2_1
-        apiVersion = KotlinVersion.KOTLIN_2_1
-        freeCompilerArgs.add('-Xjdk-release=1.8')
+    repositories {
+        mavenCentral()
     }
-}
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
-}
+    dependencies {
+        testImplementation 'org.jetbrains.kotlin:kotlin-test'
+    }
 
-test {
-    useJUnitPlatform()
-    // The answers of the JavaScript packages are part of the test.
-    inputs.files(fileTree('../scripts') { include '*.mjs' }, fileTree('../packages') { include '*/*.cjs' })
-}
+    kotlin {
+        explicitApi()
+    }
 
-mavenPublishing {
-    configure(new KotlinJvm(new JavadocJar.Empty(), new SourcesJar.Sources()))
-    publishToMavenCentral(true)
-    // Maven Central needs signatures. Without a key you can still publish to your own computer.
-    if (providers.gradleProperty('signingInMemoryKey').present) signAllPublications()
-    coordinates('com.arcyntech', 'bangladesh-kit', version.toString())
-    pom {
-        name = 'bangladesh-kit'
-        description = 'Taka formatting and words, Bangladeshi mobile numbers, and districts, upazilas, ' +
-            'thanas, cities, unions and postcodes in English and Bangla.'
-        url = 'https://github.com/arcyntech/bangladesh-kit'
-        licenses {
-            license {
-                name = 'MIT'
-                url = 'https://opensource.org/license/mit'
-            }
+    // The libraries are for Android and older projects too, so they use an older Java and Kotlin than
+    // the compiler. The MCP server is a program and needs what the MCP SDK needs.
+    def library = name != 'bangladesh-mcp'
+    def javaVersion = library ? '1.8' : '11'
+
+    kotlin.compilerOptions {
+        jvmTarget = JvmTarget.fromTarget(javaVersion)
+        freeCompilerArgs.add("-Xjdk-release=$javaVersion")
+    }
+    if (library) {
+        kotlin.coreLibrariesVersion = '2.1.21'
+        kotlin.compilerOptions {
+            languageVersion = KotlinVersion.KOTLIN_2_1
+            apiVersion = KotlinVersion.KOTLIN_2_1
         }
-        developers {
-            developer {
-                id = 'arcyntech'
-                name = 'Arcyn Tech'
-                url = 'https://arcyntech.com'
-            }
-        }
-        scm {
+    }
+
+    java {
+        sourceCompatibility = JavaVersion.toVersion(javaVersion)
+        targetCompatibility = JavaVersion.toVersion(javaVersion)
+    }
+
+    test {
+        useJUnitPlatform()
+        // The answers of the JavaScript packages are part of the tests.
+        inputs.files(
+            fileTree("$rootDir/../scripts") { include '*.mjs' },
+            fileTree("$rootDir/../packages") { include '*/*.cjs', '*/src/*.mjs' },
+        )
+    }
+
+    mavenPublishing {
+        configure(new KotlinJvm(new JavadocJar.Empty(), new SourcesJar.Sources()))
+        publishToMavenCentral(true)
+        // Maven Central needs signatures. Without a key you can still publish to your own computer.
+        if (providers.gradleProperty('signingInMemoryKey').present) signAllPublications()
+        coordinates('com.arcyntech', project.name, version.toString())
+        pom {
+            name = project.name
+            description = provider { project.description }
             url = 'https://github.com/arcyntech/bangladesh-kit'
-            connection = 'scm:git:https://github.com/arcyntech/bangladesh-kit.git'
-            developerConnection = 'scm:git:ssh://git@github.com/arcyntech/bangladesh-kit.git'
+            licenses {
+                license {
+                    name = 'MIT'
+                    url = 'https://opensource.org/license/mit'
+                }
+            }
+            developers {
+                developer {
+                    id = 'arcyntech'
+                    name = 'Arcyn Tech'
+                    url = 'https://arcyntech.com'
+                }
+            }
+            scm {
+                url = 'https://github.com/arcyntech/bangladesh-kit'
+                connection = 'scm:git:https://github.com/arcyntech/bangladesh-kit.git'
+                developerConnection = 'scm:git:ssh://git@github.com/arcyntech/bangladesh-kit.git'
+            }
         }
     }
 }

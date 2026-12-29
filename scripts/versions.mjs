@@ -39,7 +39,7 @@ export function filesAt(version) {
   }
   files['dart/pubspec.yaml'] = read('dart/pubspec.yaml').replace(/^version: .*$/m, `version: ${version}`);
   files['kotlin/gradle.properties'] = read('kotlin/gradle.properties').replace(/^version=.*$/m, `version=${version}`);
-  files['kotlin/README.md'] = read('kotlin/README.md').replace(/(com\.arcyntech:bangladesh-kit:)[\d.]+/g, `$1${version}`);
+  files['kotlin/README.md'] = read('kotlin/README.md').replace(/(com\.arcyntech:[\w-]+:)[\d.]+/g, `$1${version}`);
   return files;
 }
 

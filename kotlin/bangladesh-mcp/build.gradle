@@ -1,0 +1,19 @@
+description = 'MCP server with Taka, mobile number and place lookups for Bangladesh.'
+
+dependencies {
+    api 'io.modelcontextprotocol:kotlin-sdk-server:0.17.0'
+    implementation project(':bd-taka')
+    implementation project(':bd-phone')
+    implementation project(':bangladesh-geo')
+}
+
+def fields = [version: project.version.toString()]
+processResources {
+    inputs.properties(fields)
+    filesMatching('**/version.txt') { expand(fields) }
+}
+
+// "jbang com.arcyntech:bangladesh-mcp:<version>" starts this class.
+jar {
+    manifest { attributes('Main-Class': 'com.arcyntech.bangladesh.mcp.Main') }
+}

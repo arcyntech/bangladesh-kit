@@ -6,7 +6,7 @@ Taka amounts, mobile numbers and places of Bangladesh. It reads whatever people 
 - **Mobile numbers:** normalize, check, format and mask them, and see the operator.
 - **Places:** divisions, districts, upazilas, thanas, city corporations, metropolitan areas, municipalities, unions and postcodes, with English and Bangla names.
 
-Works offline, in Android apps and on any JVM from Java 8, with Kotlin 2.0 or newer. It needs nothing but the Kotlin standard library, and you can call it from Java too.
+Works offline, in Android apps and on any JVM from Java 8, with Kotlin 2.0 or newer. The libraries need nothing but the Kotlin standard library, and you can call them from Java too.
 
 ## Install
 
@@ -17,6 +17,18 @@ dependencies {
 ```
 
 It is on Maven Central, so `mavenCentral()` has to be in your `repositories`.
+
+`bangladesh-kit` brings in the three libraries. You can also take only what you need:
+
+| Package | What is in it |
+| --- | --- |
+| `com.arcyntech:bangladesh-kit:0.7.1` | The three libraries below |
+| `com.arcyntech:bd-taka:0.7.1` | Taka and Bangla digits |
+| `com.arcyntech:bd-phone:0.7.1` | Mobile numbers |
+| `com.arcyntech:bangladesh-geo:0.7.1` | Places and postcodes |
+| `com.arcyntech:bangladesh-mcp:0.7.1` | An [MCP server](#mcp-server) for AI assistants |
+
+The import is the same for all of them:
 
 ```kotlin
 import com.arcyntech.bangladesh.*
@@ -88,9 +100,23 @@ Upazila savar = Areas.findUpazila("Shavar");
 
 The classes are `Taka`, `Phone`, `Digits`, `Districts`, `Areas`, `Cities`, `Unions` and `Postcodes`.
 
+The libraries share one Java package, `com.arcyntech.bangladesh`. Put them on the class path, as Android and most projects do. The Java module path does not allow a package in more than one library.
+
+## MCP server
+
+`bangladesh-mcp` gives Claude and other AI assistants the same eight tools as the [npm package](https://www.npmjs.com/package/bangladesh-mcp). It needs Java 11 or newer. With [JBang](https://www.jbang.dev) you can add it to Claude Code without a project:
+
+```bash
+claude mcp add bangladesh -- jbang com.arcyntech:bangladesh-mcp:0.7.1
+```
+
+For any other MCP client, run `jbang com.arcyntech:bangladesh-mcp:0.7.1` as a stdio server.
+
+To put the tools in your own server, use `createServer()`, `tools` and `callTool()` from `com.arcyntech.bangladesh.mcp`.
+
 ## Other languages
 
-The same kit is on [npm](https://www.npmjs.com/package/bangladesh-kit) for JavaScript and React Native and on [PyPI](https://pypi.org/project/bangladesh-kit/) for Python, and there is one for [Flutter](https://github.com/arcyntech/bangladesh-kit/tree/main/dart). A test checks that this library gives the same answers as the JavaScript one.
+The same kit is on [npm](https://www.npmjs.com/package/bangladesh-kit) for JavaScript and React Native and on [PyPI](https://pypi.org/project/bangladesh-kit/) for Python, and there is one for [Flutter](https://github.com/arcyntech/bangladesh-kit/tree/main/dart). A test checks that these packages give the same answers as the JavaScript one.
 
 ## License
 

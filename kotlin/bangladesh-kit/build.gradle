@@ -1,0 +1,8 @@
+description = 'bd-taka, bd-phone and bangladesh-geo in one dependency.'
+
+// There is no code here. The tests cover all three libraries.
+dependencies {
+    api project(':bd-taka')
+    api project(':bd-phone')
+    api project(':bangladesh-geo')
+}
