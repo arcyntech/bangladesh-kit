@@ -10,7 +10,7 @@
 >>> areas.find_upazila("Shavar").id
 'dhaka-savar'
 
-``areas`` and ``postcodes`` load when you import them, because they hold more data.
+``areas``, ``cities``, ``postcodes`` and ``unions`` load when you import them, because they hold more data.
 """
 
 from . import geo, phone, taka

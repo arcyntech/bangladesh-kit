@@ -4,6 +4,8 @@
 import { writeFileSync } from 'node:fs';
 import geo from '../../packages/bangladesh-geo/data.cjs';
 import areas from '../../packages/bangladesh-geo/areas-data.cjs';
+import cities from '../../packages/bangladesh-geo/cities-data.cjs';
+import unions from '../../packages/bangladesh-geo/unions-data.cjs';
 import post from '../../packages/bangladesh-geo/postcodes-data.cjs';
 import { numberToWords } from '../../packages/bd-taka/index.mjs';
 import { tools } from '../../packages/bangladesh-mcp/src/tools.mjs';
@@ -65,6 +67,33 @@ ${areas.NOT_A_THANA.map((id) => `    ${str(id)},`).join('\n')}
 METRO = {
 ${Object.entries(areas.METRO).map(([id, metro]) => `    ${str(id)}: ${str(metro)},`).join('\n')}
 }
+`);
+
+const rows = (name, list) =>
+  `${name}: tuple[CityRow, ...] = (\n${list.map((r) => `    ${tuple(r.map(value))},`).join('\n')}\n)`;
+
+write('bangladesh-geo/src/bangladesh_geo/_cities_data.py', `${header('packages/bangladesh-geo/cities-data.cjs')}
+
+from __future__ import annotations
+
+# (id, English, Bangla, district, short name, aliases)
+CityRow = tuple[str, str, str, str, str, tuple[str, ...]]
+
+${rows('CITY_CORPORATIONS', cities.CITY_CORPORATIONS)}
+
+# Metropolitan areas, each with its own police.
+${rows('METROS', cities.METROS)}
+
+# (English, Bangla, aliases)
+${byDistrict('MUNICIPALITIES', 'tuple[str, str, tuple[str, ...]]', cities.MUNICIPALITIES)}
+`);
+
+write('bangladesh-geo/src/bangladesh_geo/_unions_data.py', `${header('packages/bangladesh-geo/unions-data.cjs')}
+
+from __future__ import annotations
+
+# By upazila: (English, Bangla, aliases)
+${byDistrict('UNIONS', 'tuple[str, str, tuple[str, ...]]', unions)}
 `);
 
 write('bangladesh-geo/src/bangladesh_geo/_postcodes_data.py', `${header('packages/bangladesh-geo/postcodes-data.cjs')}

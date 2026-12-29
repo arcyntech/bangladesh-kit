@@ -19,7 +19,7 @@ This installs three small packages. If you only need one, install that one inste
 | --- | --- | --- |
 | [`bd-taka`](https://pypi.org/project/bd-taka/) | `bd_taka` | Taka formatting, parsing and amounts in words |
 | [`bd-phone`](https://pypi.org/project/bd-phone/) | `bd_phone` | Mobile numbers |
-| [`bangladesh-geo`](https://pypi.org/project/bangladesh-geo/) | `bangladesh_geo` | Divisions, districts, upazilas, thanas and postcodes |
+| [`bangladesh-geo`](https://pypi.org/project/bangladesh-geo/) | `bangladesh_geo` | Divisions, districts, upazilas, thanas, cities, unions and postcodes |
 
 The functions are the same either way: `from bangladesh_kit import taka` and `import bd_taka as taka` give you the same thing.
 
@@ -100,10 +100,10 @@ Store the `id`. It stays the same whichever spelling the customer used.
 
 `find_district` expects a district name, not a whole address. Split the address first, then pass the part that holds the district.
 
-## Upazilas, thanas and postcodes
+## Upazilas, thanas, cities, unions and postcodes
 
 ```python
-from bangladesh_kit import areas, postcodes
+from bangladesh_kit import areas, cities, postcodes, unions
 
 [u.name for u in areas.upazilas("Gazipur")]
 # ['Gazipur Sadar', 'Kaliakair', 'Kaliganj', 'Kapasia', 'Sreepur']
@@ -116,6 +116,14 @@ areas.find_upazila("Kaliganj")            # None, four districts have one
 areas.find_upazila("Kaliganj", district="Gazipur").id  # 'gazipur-kaliganj'
 areas.find_upazila("Kaliganj, Gazipur").id             # 'gazipur-kaliganj'
 areas.search_areas("Mirpur")              # the upazila in Kushtia, then the thana in Dhaka
+
+cities.find_city_corporation("DNCC").name             # 'Dhaka North'
+cities.find_metro("Dhaka").short                      # 'DMP'
+cities.find_municipality("Savar Pourashava").id       # 'dhaka-savar'
+
+len(unions.unions(upazila="Savar"))                   # 12
+unions.find_union("Ashulia, Savar").id                # 'dhaka-savar-ashulia'
+unions.find_union("Rampur")                           # None, many upazilas have one
 
 postcodes.find_postcode("Dhaka-১৩৪০")
 # Postcode(code='1340', office='Savar', bn='সাভার', district_id='dhaka')
@@ -178,7 +186,7 @@ claude mcp add bangladesh -- uvx bangladesh-mcp
 
 ## Not included yet
 
-Unions and landlines. If you need one of these, [open an issue](https://github.com/arcyntech/bangladesh-kit/issues).
+Wards, neighbourhoods and landlines. If you need one of these, [open an issue](https://github.com/arcyntech/bangladesh-kit/issues).
 
 ## License
 

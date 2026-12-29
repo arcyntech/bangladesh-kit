@@ -118,13 +118,13 @@
   },
   {
     "name": "geo_lookup_area",
-    "description": "Look up a Bangladeshi upazila or thana by English or Bangla name or a Banglish spelling (Shavar, Monohorgonj). The same name can exist in several districts; the best match is then null and matches lists them, so pass the district when it is known.",
+    "description": "Look up a Bangladeshi upazila, thana, city corporation (DNCC), metropolitan area (DMP), municipality or union by English or Bangla name or a Banglish spelling (Shavar, Monohorgonj). Names repeat: a kind with several places of that name is null and matches lists them, so pass the district when it is known.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "query": {
           "type": "string",
-          "description": "Name to look up, e.g. \"Savar\", \"Dhanmondi\" or \"Kaliganj, Gazipur\"."
+          "description": "Name to look up, e.g. \"Savar\", \"Dhanmondi\", \"DNCC\" or \"Kaliganj, Gazipur\"."
         },
         "district": {
           "type": "string",
@@ -139,13 +139,17 @@
   },
   {
     "name": "geo_list_areas",
-    "description": "List the upazilas and thanas of one Bangladeshi district with English and Bangla names.",
+    "description": "List the upazilas, thanas, city corporations and municipalities of one Bangladeshi district with English and Bangla names. With an upazila it also lists the unions of that upazila.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "district": {
           "type": "string",
           "description": "District id or name (English or Bangla), e.g. \"Cumilla\"."
+        },
+        "upazila": {
+          "type": "string",
+          "description": "Optional upazila of that district, to list its unions, e.g. \"Laksam\"."
         }
       },
       "required": [

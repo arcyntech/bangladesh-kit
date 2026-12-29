@@ -1,7 +1,7 @@
 {
   "name": "bangladesh-geo",
   "version": "0.6.1",
-  "description": "Bangladesh divisions, districts, upazilas, thanas and postcodes with English and Bangla names, tolerant lookup and search. Zero dependencies.",
+  "description": "Bangladesh divisions, districts, upazilas, thanas, cities, unions and postcodes with English and Bangla names, tolerant lookup and search. Zero dependencies.",
   "keywords": [
     "bangladesh",
     "geo",
@@ -15,7 +15,11 @@
     "bengali",
     "address",
     "location",
-    "bd"
+    "bd",
+    "union",
+    "city corporation",
+    "pourashava",
+    "react-native"
   ],
   "license": "MIT",
   "author": "Arcyn Tech <contact@arcyntech.com>",
@@ -62,6 +66,26 @@
         "default": "./postcodes.cjs"
       }
     },
+    "./cities": {
+      "import": {
+        "types": "./cities.d.mts",
+        "default": "./cities.mjs"
+      },
+      "require": {
+        "types": "./cities.d.cts",
+        "default": "./cities.cjs"
+      }
+    },
+    "./unions": {
+      "import": {
+        "types": "./unions.d.mts",
+        "default": "./unions.mjs"
+      },
+      "require": {
+        "types": "./unions.d.cts",
+        "default": "./unions.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -72,25 +96,42 @@
     "index.d.cts",
     "index.d.mts",
     "areas.cjs",
+    "areas.js",
     "areas.mjs",
     "areas.d.ts",
     "areas.d.cts",
     "areas.d.mts",
     "areas-data.cjs",
     "postcodes.cjs",
+    "postcodes.js",
     "postcodes.mjs",
     "postcodes.d.ts",
     "postcodes.d.cts",
     "postcodes.d.mts",
     "postcodes-data.cjs",
-    "match.cjs"
+    "match.cjs",
+    "cities.cjs",
+    "cities.js",
+    "cities.mjs",
+    "cities.d.ts",
+    "cities.d.cts",
+    "cities.d.mts",
+    "cities-data.cjs",
+    "unions.cjs",
+    "unions.js",
+    "unions.mjs",
+    "unions.d.ts",
+    "unions.d.cts",
+    "unions.d.mts",
+    "unions-data.cjs",
+    "lookup.cjs"
   ],
   "sideEffects": false,
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test test/geo.test.mjs test/areas.test.mjs"
+    "test": "node --test test/geo.test.mjs test/areas.test.mjs test/cities.test.mjs test/unions.test.mjs"
   },
   "publishConfig": {
     "access": "public"

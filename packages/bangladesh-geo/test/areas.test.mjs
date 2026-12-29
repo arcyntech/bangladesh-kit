@@ -95,6 +95,15 @@ describe('areas', () => {
     assert.equal(findThana('Kotwali'), null);
     assert.equal(findUpazila('Savar', { district: 'Sylhet' }), null);
   });
+  test('the start of a name counts only when it can mean one place', () => {
+    assert.equal(findUpazila('Tongi'), null); // Not Tongibari: Gazipur has Tongi East and Tongi West.
+    assert.equal(findUpazila('Tongiba').id, 'munshiganj-tongibari');
+    assert.equal(findUpazila('Tongi', { district: 'Munshiganj' }).id, 'munshiganj-tongibari');
+    const ids = (q) => searchAreas(q).map((r) => r.item.id);
+    assert.deepEqual(ids('Tongi'), ['munshiganj-tongibari', 'gazipur-tongi-east', 'gazipur-tongi-west']);
+    assert.deepEqual(ids('Tongi, Gazipur'), ['gazipur-tongi-east', 'gazipur-tongi-west']);
+    assert.deepEqual(ids('Uttara, Dhaka'), ['dhaka-uttara-east', 'dhaka-uttara-west']);
+  });
   test('unknown input', () => {
     for (const q of ['London', 'Sadar', '', ' ', 'upazila', null, undefined, 42]) {
       assert.equal(findUpazila(q), null, String(q));
@@ -165,8 +174,8 @@ describe('packaging', () => {
   test('every file the package needs is published', () => {
     const { files, exports } = require('../package.json');
     for (const file of files) readFileSync(new URL(`../${file}`, import.meta.url));
-    for (const file of ['match.cjs', 'areas-data.cjs', 'postcodes-data.cjs']) assert.ok(files.includes(file));
-    for (const entry of ['./areas', './postcodes']) {
+    for (const file of ['match.cjs', 'lookup.cjs', 'areas-data.cjs', 'cities-data.cjs', 'postcodes-data.cjs', 'unions-data.cjs']) assert.ok(files.includes(file));
+    for (const entry of ['./areas', './cities', './postcodes', './unions']) {
       for (const { types, default: main } of Object.values(exports[entry])) {
         assert.ok(files.includes(types.slice(2)) && files.includes(main.slice(2)));
       }

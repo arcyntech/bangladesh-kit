@@ -18,7 +18,7 @@ import bangladesh_geo as geo
 import bd_phone as phone
 import bd_taka as taka
 import mcp_types as types
-from bangladesh_geo import areas, postcodes
+from bangladesh_geo import areas, cities, postcodes, unions
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
@@ -116,54 +116,96 @@ def _geo_list_districts(division: str | None = None) -> dict[str, Any]:
     return result
 
 
+def _area(
+    place: areas.Upazila
+    | areas.Thana
+    | cities.CityCorporation
+    | cities.Metro
+    | cities.Municipality
+    | unions.Union
+    | None,
+) -> dict[str, Any] | None:
+    if place is None:
+        return None
+    out: dict[str, Any] = {"id": place.id, "name": place.name, "bn": place.bn}
+    if isinstance(place, cities.CityCorporation | cities.Metro):
+        out["short"] = place.short
+    if isinstance(place, unions.Union):
+        out["upazilaId"] = place.upazila_id
+    out["districtId"] = place.district_id
+    if isinstance(place, areas.Thana):
+        out |= {"upazilaId": place.upazila_id, "metro": place.metro}
+    out["aliases"] = list(place.aliases)
+    return out
+
+
 def _geo_lookup_area(query: str, district: str | None = None) -> dict[str, Any]:
-    upazila = areas.find_upazila(query, district=district)
-    thana = areas.find_thana(query, district=district)
+    one = {
+        "upazila": _area(areas.find_upazila(query, district=district)),
+        "thana": _area(areas.find_thana(query, district=district)),
+        "cityCorporation": _area(cities.find_city_corporation(query, district=district)),
+        "metro": _area(cities.find_metro(query, district=district)),
+        "municipality": _area(cities.find_municipality(query, district=district)),
+        "union": _area(unions.find_union(query, district=district)),
+    }
+    hits: list[areas.AreaSearchResult | cities.CitySearchResult] = [
+        *areas.search_areas(query, district=district, limit=10),
+        *cities.search_cities(query, district=district, limit=10),
+    ]
     return {
         "query": query,
-        "found": bool(upazila or thana),
-        "upazila": upazila
-        and {
-            "id": upazila.id,
-            "name": upazila.name,
-            "bn": upazila.bn,
-            "districtId": upazila.district_id,
-            "aliases": list(upazila.aliases),
-        },
-        "thana": thana
-        and {
-            "id": thana.id,
-            "name": thana.name,
-            "bn": thana.bn,
-            "districtId": thana.district_id,
-            "upazilaId": thana.upazila_id,
-            "metro": thana.metro,
-            "aliases": list(thana.aliases),
-        },
+        "found": any(one.values()),
+        **one,
         "matches": [
-            {
-                "type": r.type,
-                "id": r.item.id,
-                "name": r.item.name,
-                "bn": r.item.bn,
-                "districtId": r.item.district_id,
-            }
-            for r in areas.search_areas(query, district=district, limit=10)
+            *(
+                {
+                    "type": r.type,
+                    "id": r.item.id,
+                    "name": r.item.name,
+                    "bn": r.item.bn,
+                    "districtId": r.item.district_id,
+                }
+                for r in hits
+            ),
+            *(
+                {
+                    "type": "union",
+                    "id": u.id,
+                    "name": u.name,
+                    "bn": u.bn,
+                    "districtId": u.district_id,
+                    "upazilaId": u.upazila_id,
+                }
+                for u in unions.search_unions(query, district=district, limit=10)
+            ),
         ],
     }
 
 
-def _geo_list_areas(district: str) -> dict[str, Any]:
+def _geo_list_areas(district: str, upazila: str | None = None) -> dict[str, Any]:
     d = geo.find_district(district)
     if d is None:
         raise ValueError(f"Unknown district: {district!r}")
-    return {
+    out: dict[str, Any] = {
         "district": {"id": d.id, "name": d.name, "bn": d.bn, "divisionId": d.division_id},
         "upazilas": [{"id": u.id, "name": u.name, "bn": u.bn} for u in areas.upazilas(d)],
         "thanas": [
             {"id": t.id, "name": t.name, "bn": t.bn, "metro": t.metro} for t in areas.thanas(d)
         ],
+        "cityCorporations": [
+            {"id": c.id, "name": c.name, "bn": c.bn, "short": c.short}
+            for c in cities.city_corporations(d)
+        ],
+        "municipalities": [
+            {"id": m.id, "name": m.name, "bn": m.bn} for m in cities.municipalities(d)
+        ],
     }
+    if upazila:
+        out["unions"] = [
+            {"id": u.id, "name": u.name, "bn": u.bn}
+            for u in unions.unions(upazila=upazila, district=d)
+        ]
+    return out
 
 
 def _postcode(p: postcodes.Postcode) -> dict[str, Any]:

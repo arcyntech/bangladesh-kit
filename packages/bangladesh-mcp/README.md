@@ -1,6 +1,6 @@
 # bangladesh-mcp
 
-**An MCP server that teaches AI assistants Bangladesh** — Taka formatting and amount-in-words (English & বাংলা), mobile number validation with operator detection, and lookup of divisions, districts, upazilas, thanas and postcodes.
+**An MCP server that teaches AI assistants Bangladesh** — Taka formatting and amount-in-words (English & বাংলা), mobile number validation with operator detection, and lookup of divisions, districts, upazilas, thanas, cities, unions and postcodes.
 
 [![npm](https://img.shields.io/npm/v/bangladesh-mcp?color=f42a41)](https://www.npmjs.com/package/bangladesh-mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/arcyntech/bangladesh-kit/blob/main/LICENSE)
@@ -45,8 +45,8 @@ Run the `bangladesh-mcp` command (`npx -y bangladesh-mcp`) as a stdio server.
 | `phone_validate` | `phone` | `{ input, normalized, valid, operator, e164, pretty }` |
 | `geo_lookup` | `query` (English, Bangla, old spelling or small typo) | `{ found, district (with division), division (with district names), matches }` |
 | `geo_list_districts` | `division?` (id, English or Bangla) | `{ count, districts[], divisions[] or division }` |
-| `geo_lookup_area` | `query` (upazila or thana, Banglish is fine), `district?` | `{ found, upazila, thana, matches }` |
-| `geo_list_areas` | `district` | `{ district, upazilas[], thanas[] }` |
+| `geo_lookup_area` | `query` (upazila, thana, city corporation, metropolitan area, municipality or union; Banglish is fine), `district?` | `{ found, upazila, thana, cityCorporation, metro, municipality, union, matches }` |
+| `geo_list_areas` | `district`, `upazila?` | `{ district, upazilas[], thanas[], cityCorporations[], municipalities[] }`, and `unions[]` of the upazila |
 | `geo_postcode` | `query` (a code or a post office name), `district?` | `{ found, postcode, matches }` |
 
 Results are returned as JSON text (and as `structuredContent`). Bad input returns an error result instead of crashing the server.
@@ -59,6 +59,7 @@ Results are returned as JSON text (and as `structuredContent`). Bad input return
 - "Which division is Comilla in, and what is its Bangla name?"
 - "List all districts of Rajshahi division in Bangla."
 - "Which district is Monohorgonj upazila in?"
+- "List the unions of Savar in Bangla."
 - "What is the postcode of Savar?"
 
 ## Use programmatically

@@ -5,7 +5,7 @@
 [![npm](https://img.shields.io/npm/v/bangladesh-kit?color=062a42)](https://www.npmjs.com/package/bangladesh-kit)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/arcyntech/bangladesh-kit/blob/main/LICENSE)
 
-No dependencies outside this project, ESM + CommonJS, TypeScript types included, Node 20+.
+No dependencies outside this project, ESM + CommonJS, TypeScript types included. Works in Node 20+, browsers and React Native.
 
 ## Install
 
@@ -19,7 +19,7 @@ This installs three small packages. If you only need one, install that one inste
 | --- | --- |
 | [`bd-taka`](https://www.npmjs.com/package/bd-taka) | Taka formatting, parsing and amounts in words |
 | [`bd-phone`](https://www.npmjs.com/package/bd-phone) | Mobile numbers |
-| [`bangladesh-geo`](https://www.npmjs.com/package/bangladesh-geo) | Divisions, districts, upazilas, thanas and postcodes |
+| [`bangladesh-geo`](https://www.npmjs.com/package/bangladesh-geo) | Divisions, districts, upazilas, thanas, cities, unions and postcodes |
 
 Each package's README has the full list of its functions and options.
 
@@ -67,12 +67,14 @@ districts('Sylhet').map(d => d.name); // ["Habiganj", "Moulvibazar", "Sunamganj"
 
 Store the `id`. It stays the same whichever spelling the customer used.
 
-## Upazilas, thanas and postcodes
+## Upazilas, thanas, cities, unions and postcodes
 
 They have their own entry points, so a page that does not need them stays small.
 
 ```js
 import { upazilas, findUpazila, findThana } from 'bangladesh-kit/areas';
+import { findCityCorporation, findMunicipality } from 'bangladesh-kit/cities';
+import { findUnion, unions } from 'bangladesh-kit/unions';
 import { findPostcode, searchPostcodes } from 'bangladesh-kit/postcodes';
 
 upazilas('Gazipur').map(u => u.name); // ["Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur"]
@@ -81,11 +83,20 @@ findUpazila('Kaliganj');              // null, four districts have one
 findUpazila('Kaliganj, Gazipur').id;  // "gazipur-kaliganj"
 findThana('Danmondi').name;           // "Dhanmondi"
 
+findCityCorporation('DNCC').name;     // "Dhaka North"
+findMunicipality('Savar Pourashava').id; // "dhaka-savar"
+unions({ upazila: 'Savar' }).length;  // 12
+findUnion('Ashulia, Savar').id;       // "dhaka-savar-ashulia"
+
 findPostcode('Dhaka-১৩৪০').office;    // "Savar"
 searchPostcodes('Gulsan')[0].code;    // "1212"
 ```
 
 Where the data comes from, and what is checked, is described in the [`bangladesh-geo` README](https://github.com/arcyntech/bangladesh-kit/tree/main/packages/bangladesh-geo#data).
+
+## React Native
+
+It works in React Native without extra setup, with the Hermes engine and in old and new versions of Metro. The imports are the same as above.
 
 ## One import for each area
 
@@ -109,13 +120,13 @@ With CommonJS: `const { taka, phone, geo } = require('bangladesh-kit');`
 claude mcp add bangladesh -- npx -y bangladesh-mcp
 ```
 
-## Python
+## Other languages
 
-The same package is on [PyPI](https://pypi.org/project/bangladesh-kit/) and gives the same answers: `pip install bangladesh-kit`.
+The same package is on [PyPI](https://pypi.org/project/bangladesh-kit/) for Python: `pip install bangladesh-kit`. There are also versions for [Flutter](https://github.com/arcyntech/bangladesh-kit/tree/main/dart) and [Kotlin](https://github.com/arcyntech/bangladesh-kit/tree/main/kotlin). All of them give the same answers.
 
 ## Not included yet
 
-Unions and landlines. If you need one of these, [open an issue](https://github.com/arcyntech/bangladesh-kit/issues).
+Wards, neighbourhoods and landlines. If you need one of these, [open an issue](https://github.com/arcyntech/bangladesh-kit/issues).
 
 ## License
 

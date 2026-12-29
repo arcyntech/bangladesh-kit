@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "bangladesh-kit"
 version = "0.6.1"
-description = "Building blocks for Bangladeshi software in one install: Taka formatting and amounts in words, mobile numbers, districts, upazilas, thanas and postcodes."
+description = "Building blocks for Bangladeshi software in one install: Taka formatting and amounts in words, mobile numbers, districts, upazilas, thanas, cities, unions and postcodes."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

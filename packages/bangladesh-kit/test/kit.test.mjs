@@ -26,12 +26,19 @@ test('CommonJS require works', () => {
   assert.equal(cjs.divisions().length, 8);
 });
 
-test('areas and postcodes have their own entry points', async () => {
-  for (const name of ['areas', 'postcodes']) {
+test('areas, cities, postcodes and unions have their own entry points', async () => {
+  for (const name of ['areas', 'cities', 'postcodes', 'unions']) {
     const esm = await import(`bangladesh-kit/${name}`);
     assert.equal(esm.default, require(`bangladesh-kit/${name}`));
     assert.equal(esm.default, require(`bangladesh-geo/${name}`));
   }
   const { findUpazila } = await import('bangladesh-kit/areas');
   assert.equal(findUpazila('Shavar').id, 'dhaka-savar');
+});
+
+test('the entry points also work without "exports", as in older React Native', () => {
+  for (const name of ['areas', 'cities', 'postcodes', 'unions']) {
+    assert.equal(require(`../${name}.js`), require(`bangladesh-kit/${name}`));
+    assert.equal(require(`../../bangladesh-geo/${name}.js`), require(`bangladesh-geo/${name}`));
+  }
 });

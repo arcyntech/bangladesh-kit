@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### bangladesh-geo and bangladesh-kit (JavaScript and Python)
+- 13 city corporations, 8 metropolitan areas and 332 municipalities, in `bangladesh-geo/cities` and `bangladesh_geo.cities`. Short names such as `DNCC` and `DMP` work too.
+- 4,567 unions, in `bangladesh-geo/unions` and `bangladesh_geo.unions`.
+- `findUpazila` and `findThana` no longer guess when the start of a name could mean several places. `Tongi` used to give Tongibari in Munshiganj; now it gives `null`, because Gazipur has Tongi East and Tongi West.
+- `searchAreas` understands a district after a comma: `Uttara, Dhaka` gives both Uttara thanas.
+- `bangladesh-geo/areas` and the other entry points now also work in React Native before 0.79.
+
+### bangladesh-mcp
+- `geo_lookup_area` also finds city corporations, metropolitan areas, municipalities and unions. `geo_list_areas` lists the city corporations and municipalities of a district, and the unions of an upazila.
+
+### Flutter and Kotlin
+- New: `bangladesh_kit` for Flutter and Dart, and `com.arcyntech:bangladesh-kit` for Kotlin and Android. Both have Taka, mobile numbers and every place, and give the same answers as the JavaScript packages.
+
 ## [0.6.1] — 2026-12-27
 
 ### All packages

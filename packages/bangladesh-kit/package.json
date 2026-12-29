@@ -1,7 +1,7 @@
 {
   "name": "bangladesh-kit",
   "version": "0.6.1",
-  "description": "Everything for Bangladeshi software in one install: Taka (৳) formatting & amount in words, +880 phone validation & operator detection, divisions, districts, upazilas, thanas and postcodes.",
+  "description": "Everything for Bangladeshi software in one install: Taka (৳) formatting & amount in words, +880 phone validation & operator detection, divisions, districts, upazilas, thanas, cities, unions and postcodes.",
   "keywords": [
     "bangladesh",
     "bangladeshi",
@@ -19,7 +19,8 @@
     "geography",
     "i18n",
     "lakh",
-    "crore"
+    "crore",
+    "react-native"
   ],
   "license": "MIT",
   "author": "Arcyn Tech <contact@arcyntech.com>",
@@ -66,6 +67,26 @@
         "default": "./postcodes.cjs"
       }
     },
+    "./cities": {
+      "import": {
+        "types": "./cities.d.mts",
+        "default": "./cities.mjs"
+      },
+      "require": {
+        "types": "./cities.d.cts",
+        "default": "./cities.cjs"
+      }
+    },
+    "./unions": {
+      "import": {
+        "types": "./unions.d.mts",
+        "default": "./unions.mjs"
+      },
+      "require": {
+        "types": "./unions.d.cts",
+        "default": "./unions.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -75,15 +96,29 @@
     "index.d.cts",
     "index.d.mts",
     "areas.cjs",
+    "areas.js",
     "areas.mjs",
     "areas.d.ts",
     "areas.d.cts",
     "areas.d.mts",
     "postcodes.cjs",
+    "postcodes.js",
     "postcodes.mjs",
     "postcodes.d.ts",
     "postcodes.d.cts",
-    "postcodes.d.mts"
+    "postcodes.d.mts",
+    "cities.cjs",
+    "cities.js",
+    "cities.mjs",
+    "cities.d.ts",
+    "cities.d.cts",
+    "cities.d.mts",
+    "unions.cjs",
+    "unions.js",
+    "unions.mjs",
+    "unions.d.ts",
+    "unions.d.cts",
+    "unions.d.mts"
   ],
   "sideEffects": false,
   "engines": {

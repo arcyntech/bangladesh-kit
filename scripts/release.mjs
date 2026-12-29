@@ -1,9 +1,10 @@
-// Releases all npm and Python packages with one version number.
+// Releases the packages of every language with one version number.
 //
 //   npm run release -- minor            0.1.0 to 0.2.0 (or patch, major, 0.2.0)
 //   npm run release -- minor --dry-run  do everything except commit, tag and push
 //
-// Pushing the tag starts .github/workflows/release.yml, which publishes to npm and PyPI.
+// Pushing the tag starts .github/workflows/release.yml, which tests every
+// language and publishes to npm, PyPI, pub.dev and Maven Central.
 import { execFileSync, execSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -53,6 +54,7 @@ function main() {
 
   const changed = filesAt(version);
   changed['CHANGELOG.md'] = releaseChangelog(read('CHANGELOG.md'), version, new Date().toISOString().slice(0, 10));
+  changed['dart/CHANGELOG.md'] = changed['CHANGELOG.md']; // pub.dev shows it.
 
   const paths = [...Object.keys(changed), ...GENERATED];
   const before = Object.fromEntries(paths.map((file) => [file, read(file)]));
@@ -85,7 +87,7 @@ function main() {
   } catch (error) {
     throw new Error(`${error.message}\n${tag} is committed and tagged here but not pushed. Fix the problem, then run:\n  git ${push.join(' ')}`);
   }
-  console.log(`\n${tag} is pushed. GitHub is now publishing it to npm and PyPI:`);
+  console.log(`\n${tag} is pushed. GitHub is now testing and publishing it:`);
   console.log('https://github.com/arcyntech/bangladesh-kit/actions/workflows/release.yml');
 }
 

@@ -3,7 +3,7 @@ name: Release
 # Started by the tag that "npm run release" pushes. If one registry fails, fix the
 # cause and use "Re-run failed jobs": whatever is already published is skipped.
 #
-# There are no stored tokens. npm and PyPI trust this file by its name, so renaming
+# npm, PyPI and pub.dev need no stored tokens. npm and PyPI trust this file by its name, so renaming
 # it means updating the trusted publisher of all five packages on both registries.
 
 on:
@@ -35,6 +35,18 @@ jobs:
         working-directory: python
       - run: for dir in packages/*; do uv build "$dir" --out-dir "dist/${dir##*/}"; done
         working-directory: python
+      - uses: dart-lang/setup-dart@v1.9.0
+      - run: dart pub get && dart test && dart analyze --fatal-infos
+        working-directory: dart
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          cache-disabled: true
+      - run: ./gradlew build
+        working-directory: kotlin
       - uses: actions/upload-artifact@v7
         with:
           name: python-dist
@@ -110,3 +122,63 @@ jobs:
         with:
           packages-dir: dist/${{ matrix.package }}
           skip-existing: true # makes a re-run safe
+
+  # pub.dev and Maven Central need a one-time setup first, described in CONTRIBUTING.md. Until then
+  # these two jobs say so and stop without an error.
+  pub:
+    name: pub.dev
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # automated publishing
+    defaults:
+      run:
+        working-directory: dart
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dart-lang/setup-dart@v1.9.0
+      - name: Publish to pub.dev
+        run: |
+          api=https://pub.dev/api/packages/bangladesh_kit
+          status=$(curl -s -o /dev/null -w '%{http_code}' "$api")
+          if [ "$status" = 404 ]; then
+            echo "::warning::bangladesh_kit is not on pub.dev yet. Upload the first version by hand."
+          elif [ "$(curl -s -o /dev/null -w '%{http_code}' "$api/versions/${GITHUB_REF_NAME#v}")" = 200 ]; then
+            echo "This version is already on pub.dev"
+          else
+            dart pub get
+            dart pub publish --force
+          fi
+
+  maven:
+    name: Maven Central
+    needs: check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kotlin
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          cache-disabled: true
+      - name: Publish to Maven Central
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          pom=https://repo1.maven.org/maven2/com/arcyntech/bangladesh-kit/${GITHUB_REF_NAME#v}/bangladesh-kit-${GITHUB_REF_NAME#v}.pom
+          if [ -z "$ORG_GRADLE_PROJECT_mavenCentralUsername" ]; then
+            echo "::warning::Maven Central is not set up yet. See CONTRIBUTING.md."
+          elif curl -sf -o /dev/null "$pom"; then
+            echo "This version is already on Maven Central"
+          else
+            ./gradlew publishToMavenCentral --no-configuration-cache
+          fi

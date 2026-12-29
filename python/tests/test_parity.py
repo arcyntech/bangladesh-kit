@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 import bangladesh_geo as geo
-from bangladesh_geo import areas, postcodes
+from bangladesh_geo import areas, cities, postcodes, unions
 import bd_phone as phone
 import bd_taka as taka
 
@@ -62,9 +62,13 @@ def make_places(rng):
 def make_areas(rng):
     places = [*areas.upazilas(), *areas.thanas(), *geo.districts()]
     names = {n for a in places for n in (a.id, a.name, a.bn, *a.aliases)}
+    every_city = [*cities.city_corporations(), *cities.metros(), *cities.municipalities()]
+    names |= {n for c in every_city for n in (c.name, c.bn, *c.aliases)}
     names = sorted(names | {n for p in postcodes.postcodes() for n in (p.office, p.bn)})
     letters = "aeiouhsjzbvwkcgnptdlmryক খশসািীুো্ং'-,/"
     out = ["", "upazila", "থানা", "Savar PS", "savar upozila", "Kaliganj, Gazipur", "Savar 😀", "1", "13", "১৩৪০"]
+    out += ["Tongi", "Uttara, Dhaka", "Dhaka City", "DNCC", "dmp", "RpMP", "Bogra city corporation"]
+    out += ["Savar Pourashava", "সাভার পৌরসভা", "ঢাকা উত্তর সিটি কর্পোরেশন", "Metro", "City, Dhaka", ","]
     out += ["Dhaka-1207", "1207 1208", "12070", "٠١٢"]
     for name in rng.sample(names, 400):
         out += [name, name[: rng.randrange(1, len(name) + 1)], f"{name}, {rng.choice(places).name}"]
@@ -74,6 +78,17 @@ def make_areas(rng):
                 at = rng.randrange(len(text) + 1)
                 text = text[:at] + rng.choice(["", rng.choice(letters)]) + text[at + rng.randrange(2) :]
             out.append(text)
+    return list(dict.fromkeys(out))
+
+
+def make_unions(rng):
+    out = ["", ",", "union", "Ashulia Union", "Ashulia, Savar, Dhaka", "Rampur, Cumilla", "আশুলিয়া ইউনিয়ন"]
+    out += ["Fatullah, Narayanganj", "Ashulia, London", "Ashulia,", "Kaliganj, Kaliganj"]
+    for u in rng.sample(unions.unions(), 150):
+        name = rng.choice([u.name, u.bn, *u.aliases])
+        at = rng.randrange(len(name) + 1)
+        out += [u.id, name, name[: at + 1], name[:at] + name[at + 1 :], f"{name}, {u.upazila_id}"]
+        out += [f"{name}, {u.district_id}", f"{name} union, {rng.choice(geo.districts()).bn}"]
     return list(dict.fromkeys(out))
 
 
@@ -123,7 +138,12 @@ CALLS = [
     ("geo_lookup_area", {"query": "Kaliganj"}),
     ("geo_lookup_area", {"query": "Kotwali", "district": "Sylhet"}),
     ("geo_lookup_area", {"query": "Savar", "district": "nowhere"}),
+    ("geo_lookup_area", {"query": "DNCC"}),
+    ("geo_lookup_area", {"query": "Dhaka City"}),
+    ("geo_lookup_area", {"query": "Ashulia, Savar"}),
     ("geo_list_areas", {"district": "Dhaka"}),
+    ("geo_list_areas", {"district": "Dhaka", "upazila": "Savar"}),
+    ("geo_list_areas", {"district": "Dhaka", "upazila": "nowhere"}),
     ("geo_list_areas", {"district": "nowhere"}),
     ("geo_postcode", {"query": "Dhaka-১২০৭"}),
     ("geo_postcode", {"query": "Shavar"}),
@@ -136,7 +156,8 @@ def test_same_answers():
     rng = random.Random(880)
     phones, places, amounts = make_phones(rng), make_places(rng), make_amounts(rng)
     texts, area_names = make_texts(rng, amounts), make_areas(rng)
-    inputs = {"areas": area_names, "phones": phones, "places": places, "amounts": amounts, "texts": texts, "calls": CALLS}
+    union_names = make_unions(rng)
+    inputs = {"areas": area_names, "unions": union_names, "phones": phones, "places": places, "amounts": amounts, "texts": texts, "calls": CALLS}
     run = subprocess.run(
         ["node", str(SCRIPT)],
         input=json.dumps(inputs),
@@ -182,6 +203,23 @@ def test_same_answers():
         ]
         assert actual == expected, repr(value)
 
+    for value, expected in zip(area_names, js["cities"], strict=True):
+        actual = [
+            id_of(cities.find_city_corporation(value)),
+            id_of(cities.find_metro(value)),
+            id_of(cities.find_municipality(value)),
+            [[r.type, r.score, r.item.id] for r in cities.search_cities(value)],
+        ]
+        assert actual == expected, repr(value)
+
+    for value, expected in zip(union_names, js["unions"], strict=True):
+        actual = [
+            id_of(unions.find_union(value)),
+            id_of(unions.find_union(value, district="Cumilla")),
+            [u.id for u in unions.search_unions(value)],
+        ]
+        assert actual == expected, repr(value)
+
     for value, expected in zip(amounts, js["amounts"], strict=True):
         actual = [
             taka.format(value),
@@ -213,6 +251,16 @@ def test_same_answers():
         [t.id, t.name, t.bn, t.district_id, t.upazila_id, t.metro, list(t.aliases)]
         for t in areas.thanas()
     ] == js["thanas"]
+    for name, places in (("cityCorporations", cities.city_corporations()), ("metros", cities.metros())):
+        assert [
+            [c.id, c.name, c.bn, c.short, c.district_id, list(c.aliases)] for c in places
+        ] == js[name]
+    assert [
+        [m.id, m.name, m.bn, m.district_id, list(m.aliases)] for m in cities.municipalities()
+    ] == js["municipalities"]
+    assert [
+        [u.id, u.name, u.bn, u.upazila_id, u.district_id, list(u.aliases)] for u in unions.unions()
+    ] == js["unionList"]
     assert [[p.code, p.office, p.bn, p.district_id] for p in postcodes.postcodes()] == js["postcodes"]
 
     if sys.version_info >= (3, 11):  # The MCP SDK does not support Python 3.10.

@@ -1,12 +1,12 @@
 # bangladesh-geo
 
-**Bangladesh places for JavaScript**: 8 divisions, 64 districts, 503 upazilas, 638 thanas and 1,348 postcodes, with English and বাংলা names, old spellings, tolerant lookup and search.
+**Bangladesh places for JavaScript**: 8 divisions, 64 districts, 503 upazilas, 638 thanas, 13 city corporations, 8 metropolitan areas, 332 municipalities, 4,567 unions and 1,348 postcodes, with English and বাংলা names, old spellings, tolerant lookup and search.
 
 [![npm](https://img.shields.io/npm/v/bangladesh-geo?color=006a4e)](https://www.npmjs.com/package/bangladesh-geo)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/arcyntech/bangladesh-kit/blob/main/LICENSE)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](./package.json)
 
-Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit), which installs Taka, phone numbers and places together. Zero dependencies, ESM + CommonJS, TypeScript types included, Node 20+.
+Part of [bangladesh-kit](https://github.com/arcyntech/bangladesh-kit), which installs Taka, phone numbers and places together. Zero dependencies, ESM + CommonJS, TypeScript types included. Works in Node 20+, browsers and React Native.
 
 ```bash
 npm install bangladesh-geo
@@ -50,6 +50,39 @@ findThana('Danmondi');
 findUpazila('Kaliganj');                  // null, four districts have one
 findUpazila('Kaliganj', { district: 'Gazipur' }).id; // "gazipur-kaliganj"
 findUpazila('Kaliganj, Gazipur').id;      // "gazipur-kaliganj"
+
+findUpazila('Tongi');                     // null, Gazipur has Tongi East and Tongi West
+searchAreas('Uttara, Dhaka').map(r => r.item.name); // ["Uttara East", "Uttara West"]
+```
+
+`findUpazila('Mirpur')` is the upazila in Kushtia. When people may mean a part of a city, use `searchAreas`: it also lists the Mirpur thana in Dhaka.
+
+### Cities and municipalities
+
+```js
+import { findCityCorporation, findMetro, findMunicipality, metroThanas, searchCities } from 'bangladesh-geo/cities';
+
+findCityCorporation('DNCC').name;         // "Dhaka North"
+findCityCorporation('চট্টগ্রাম সিটি কর্পোরেশন').id; // "chattogram"
+findCityCorporation('Dhaka');             // null, there are two
+findMetro('Dhaka').short;                 // "DMP"
+metroThanas('DMP').length;                // 50
+findMunicipality('Savar Pourashava').id;  // "dhaka-savar"
+searchCities('Dhaka', { limit: 3 }).map(r => r.item.id); // ["dmp", "dhaka-north", "dhaka-south"]
+```
+
+### Unions
+
+The biggest part of the data, about 270 KB, so import it only where you need it.
+
+```js
+import { unions, findUnion, searchUnions } from 'bangladesh-geo/unions';
+
+unions({ upazila: 'Savar' }).length;      // 12
+findUnion('Ashulia, Savar').id;           // "dhaka-savar-ashulia"
+findUnion('Rampur');                      // null, many upazilas have one
+findUnion('Rampur, Trishal').id;          // "mymensingh-trishal-rampur"
+searchUnions('Rampur', { district: 'Cumilla' });
 ```
 
 ### Postcodes
@@ -83,6 +116,25 @@ From `bangladesh-geo/areas`. `district` is an id, an English or Bangla name, or 
 | `findThana(query, { district }?)` | `Thana \| null` | Same rules. |
 | `searchAreas(query, { district, limit = 20 }?)` | `AreaSearchResult[]` | Both kinds, best match first. |
 
+From `bangladesh-geo/cities`:
+
+| Function | Returns | Notes |
+| --- | --- | --- |
+| `cityCorporations(district?)`, `metros(district?)`, `municipalities(district?)` | lists | All 13, 8 and 332, or those of a district. |
+| `findCityCorporation(query, { district }?)` | `CityCorporation \| null` | By name or short name. "City Corporation" may be there or not. |
+| `findMetro(query, { district }?)` | `Metro \| null` | By name or the short name of its police. |
+| `findMunicipality(query, { district }?)` | `Municipality \| null` | "Pourashava" and "Municipality" may be there or not. Ambiguous → `null`. |
+| `metroThanas(metro)` | `Thana[]` | The thanas of a metropolitan area. |
+| `searchCities(query, { district, limit = 20 }?)` | `CitySearchResult[]` | All three kinds, best match first. |
+
+From `bangladesh-geo/unions`. `upazila` is an id, a name or an `Upazila`:
+
+| Function | Returns | Notes |
+| --- | --- | --- |
+| `unions({ upazila, district }?)` | `Union[]` | All 4,567, or those of an upazila or district. |
+| `findUnion(query, { upazila, district }?)` | `Union \| null` | `"Ashulia"`, `"Ashulia, Savar"` or `"Ashulia, Dhaka"`. Ambiguous → `null`. |
+| `searchUnions(query, { upazila, district, limit = 20 }?)` | `Union[]` | Best match first. |
+
 From `bangladesh-geo/postcodes`:
 
 | Function | Returns | Notes |
@@ -96,6 +148,10 @@ interface Division { id: DivisionId; name: string; bn: string; aliases: readonly
 interface District { id: string; name: string; bn: string; divisionId: DivisionId; aliases: readonly string[] }
 interface Upazila { id: string; name: string; bn: string; districtId: string; aliases: readonly string[] }
 interface Thana { id: string; name: string; bn: string; districtId: string; upazilaId: string | null; metro: string | null; aliases: readonly string[] }
+interface CityCorporation { id: string; name: string; bn: string; short: string; districtId: string; aliases: readonly string[] }
+interface Metro { id: string; name: string; bn: string; short: string; districtId: string; aliases: readonly string[] }
+interface Municipality { id: string; name: string; bn: string; districtId: string; aliases: readonly string[] }
+interface Union { id: string; name: string; bn: string; upazilaId: string; districtId: string; aliases: readonly string[] }
 interface Postcode { code: string; office: string; bn: string; districtId: string }
 ```
 
@@ -120,11 +176,16 @@ Returned objects are frozen and shared; arrays are fresh copies you can sort or 
 - **Upazilas (503):** the [National Portal's list](https://bangladesh.gov.bd/views/upazila-list) as of December 2026, plus Matamuhuri in Cox's Bazar, which was created in 2026 and is not on that list yet. English spellings follow the Bangladesh Bureau of Statistics, [published on HDX](https://data.humdata.org/dataset/cod-ab-bgd) (CC BY-IGO). Other spellings are aliases, some of them from [nuhil/bangladesh-geocode](https://github.com/nuhil/bangladesh-geocode) (MIT).
 - **Thanas (638):** the 110 city thanas are checked against [Bangladesh Police](https://www.police.gov.bd). The rest follow Bangla Wikipedia's list. We found no complete government list of thanas, so a few new ones may be missing.
 - **Postcodes (1,348):** [GeoNames](https://www.geonames.org) (CC BY 4.0), with Bangla names from Bangla Wikipedia. We checked about 100 codes against the [Post Office lookup](https://ekdak.com/thikana/postcode/) and corrected what was wrong. The rest are not checked one by one. The code tells you the post office and its district, not the upazila: one office often serves several.
-- Unions are not included. Found a mistake? [Open an issue](https://github.com/arcyntech/bangladesh-kit/issues) with a source.
+- **City corporations (13) and metropolitan areas (8):** the [list on Wikipedia](https://en.wikipedia.org/wiki/List_of_city_corporations_in_Bangladesh), with Bogura, which became the 13th city corporation in 2026. A metropolitan area is one with its own metropolitan police.
+- **Municipalities (332):** [Bangla Wikipedia's list](https://bn.wikipedia.org/wiki/%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE%E0%A6%A6%E0%A7%87%E0%A6%B6%E0%A7%87%E0%A6%B0_%E0%A6%AA%E0%A7%8C%E0%A6%B0%E0%A6%B8%E0%A6%AD%E0%A6%BE%E0%A6%B0_%E0%A6%A4%E0%A6%BE%E0%A6%B2%E0%A6%BF%E0%A6%95%E0%A6%BE), with the English spellings of the Local Government Engineering Department, plus Mokamtola and Jaintapur, approved in November 2026. We found no current government list.
+- **Unions (4,567):** the [National Portal's list](https://bangladesh.gov.bd/views/union-list) as of December 2026, with cleaned-up spellings and aliases, some of them from nuhil/bangladesh-geocode. The unions of the three newest upazilas come from the news of their gazettes.
+- Wards and neighbourhoods such as Bashundhara or Agrabad are not included. Neither is which thana belongs to which city corporation, or which upazila a municipality is in.
 
-## Python
+Found a mistake? [Open an issue](https://github.com/arcyntech/bangladesh-kit/issues) with a source.
 
-The same package is on [PyPI](https://pypi.org/project/bangladesh-geo/) and gives the same answers: `pip install bangladesh-geo`.
+## Other languages
+
+The same package is on [PyPI](https://pypi.org/project/bangladesh-geo/) for Python: `pip install bangladesh-geo`. There are also versions for [Flutter](https://github.com/arcyntech/bangladesh-kit/tree/main/dart) and [Kotlin](https://github.com/arcyntech/bangladesh-kit/tree/main/kotlin). All of them give the same answers.
 
 ## License
 

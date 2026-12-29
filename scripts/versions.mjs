@@ -1,4 +1,4 @@
-// The places a version number is written, so npm and Python always move together.
+// The places a version number is written, so every language always moves together.
 // Used by release.mjs, and by release.test.mjs to fail when they differ.
 import { readFileSync } from 'node:fs';
 
@@ -37,6 +37,9 @@ export function filesAt(version) {
       .replace(/^version = ".*"$/m, `version = "${version}"`)
       .replace(/"([\w-]+)~=[\d.]+/g, (pin, dependency) => (names.includes(dependency) ? `"${dependency}~=${version}` : pin));
   }
+  files['dart/pubspec.yaml'] = read('dart/pubspec.yaml').replace(/^version: .*$/m, `version: ${version}`);
+  files['kotlin/gradle.properties'] = read('kotlin/gradle.properties').replace(/^version=.*$/m, `version=${version}`);
+  files['kotlin/README.md'] = read('kotlin/README.md').replace(/(com\.arcyntech:bangladesh-kit:)[\d.]+/g, `$1${version}`);
   return files;
 }
 

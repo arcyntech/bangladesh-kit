@@ -65,16 +65,30 @@ describe('tool handlers', () => {
     const r = json(callTool('geo_lookup_area', { query: 'Shavar' }));
     assert.equal(r.upazila.id, 'dhaka-savar');
     const many = json(callTool('geo_lookup_area', { query: 'Kaliganj' }));
-    assert.equal(many.found, false);
-    assert.equal(many.matches.length, 4);
+    assert.equal(many.upazila, null);
+    assert.equal(many.matches.filter((m) => m.type === 'upazila').length, 4);
+    assert.equal(many.matches.filter((m) => m.type === 'municipality').length, 2);
     assert.equal(json(callTool('geo_lookup_area', { query: 'Kaliganj', district: 'Gajipur' })).upazila.id, 'gazipur-kaliganj');
     assert.equal(callTool('geo_lookup_area', { query: 'Savar', district: 'nowhere' }).isError, true);
+  });
+
+  test('geo_lookup_area knows cities and unions', () => {
+    const one = (query) => json(callTool('geo_lookup_area', { query }));
+    assert.equal(one('DNCC').cityCorporation.id, 'dhaka-north');
+    assert.equal(one('DMP').metro.short, 'DMP');
+    assert.equal(one('Savar Pourashava').municipality.id, 'dhaka-savar');
+    assert.equal(one('Ashulia, Savar').union.upazilaId, 'dhaka-savar');
+    assert.equal(one('Atlantis').found, false);
   });
 
   test('geo_list_areas', () => {
     const r = json(callTool('geo_list_areas', { district: 'Dhaka' }));
     assert.equal(r.upazilas.length, 5);
     assert.equal(r.thanas.filter((t) => t.metro === 'DMP').length, 50);
+    assert.equal(r.cityCorporations.length, 2);
+    assert.equal(r.municipalities.length, 3);
+    assert.equal(r.unions, undefined);
+    assert.equal(json(callTool('geo_list_areas', { district: 'Dhaka', upazila: 'Savar' })).unions.length, 12);
     assert.equal(callTool('geo_list_areas', { district: 'nowhere' }).isError, true);
   });
 

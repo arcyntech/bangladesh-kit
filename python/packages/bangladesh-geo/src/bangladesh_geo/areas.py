@@ -7,15 +7,15 @@
 
 from __future__ import annotations
 
-import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cache
-from typing import Generic, Literal, TypeVar
+from typing import Literal
 
-from . import _DISTRICTS, District, _distance, _nfc
+from . import _DISTRICTS, District, _nfc, find_district
 from ._areas_data import METRO, NOT_A_THANA, THANAS, UPAZILAS
-from ._match import district_id, key, sound
+from ._lookup import Index, by_name, find, in_district, search, slug, split_place
+from ._match import district_id
 
 __all__ = [
     "AreaSearchResult",
@@ -65,16 +65,9 @@ class AreaSearchResult:
     item: Upazila | Thana
 
 
-_Area = TypeVar("_Area", bound=Upazila | Thana)
-
-
 def _id(district: str, name: str) -> str:
-    slug = re.sub("[^a-z0-9]+", "-", name.lower())
-    return slug if slug.startswith(district) else f"{district}-{slug}"
-
-
-def _by_name(area: Upazila | Thana) -> str:
-    return area.name.lower()
+    own = slug(name)
+    return own if own.startswith(district) else f"{district}-{own}"
 
 
 _UPAZILAS = tuple(
@@ -94,84 +87,29 @@ def _thanas_of(district: str) -> list[Thana]:
         Thana(_id(district, name), name, _nfc(bn), district, upazila, metro, tuple(map(_nfc, aliases)))
         for name, bn, aliases, metro, upazila in THANAS.get(district, ())
     ]
-    return sorted([*same, *own], key=_by_name)
+    return sorted([*same, *own], key=by_name)
 
 
 _THANAS = tuple(thana for d in _DISTRICTS for thana in _thanas_of(d.id))
 
 
-_DISTRICT_KEYS = {d.id: [key(s) for s in (d.name, d.bn, *d.aliases)] for d in _DISTRICTS}
-
-
-class _Index(Generic[_Area]):
-    """Every key of every area, worked out once."""
-
-    def __init__(self, areas: Sequence[_Area]) -> None:
-        self.areas: Sequence[_Area] = areas
-        self.names: dict[str, dict[str, _Area]] = {}
-        self.sounds: dict[str, dict[str, _Area]] = {}
-        self.keys: dict[str, list[str]] = {}
-        self.heard: dict[str, list[str]] = {}
-        for area in areas:
-            own: list[str] = list(dict.fromkeys(key(s) for s in (area.name, area.bn, *area.aliases)))
-            self.keys[area.id] = own
-            self.heard[area.id] = [sound(k) for k in own]
-            # "Kaliganj, Gazipur" and "Gazipur Kaliganj" both say which Kaliganj is meant.
-            places = _DISTRICT_KEYS[area.district_id]
-            both: list[str] = [k for o in own for p in places for k in (o + p, p + o)]
-            for k in (key(area.id), *own, *both):
-                self.names.setdefault(k, {})[area.id] = area
-                self.sounds.setdefault(sound(k), {})[area.id] = area
+@cache
+def _upazila_index() -> Index[Upazila]:
+    return Index(_UPAZILAS)
 
 
 @cache
-def _upazila_index() -> _Index[Upazila]:
-    return _Index(_UPAZILAS)
+def _thana_index() -> Index[Thana]:
+    return Index(_THANAS)
 
 
-@cache
-def _thana_index() -> _Index[Thana]:
-    return _Index(_THANAS)
+def _within(district: str | District | None) -> Callable[[Upazila | Thana], bool]:
+    found = district_id(district)
+    return lambda area: found is None or area.district_id == found
 
 
-def _in_district(areas: Iterable[_Area], district: str | None) -> list[_Area]:
-    return [a for a in areas if district is None or a.district_id == district]
-
-
-def _find(query: object, district: str | District | None, index: _Index[_Area]) -> _Area | None:
-    """Exact name, then one that sounds the same, then a unique prefix, then the closest typo."""
-    in_district = district_id(district)
-    if not isinstance(query, str):
-        return None
-    q = key(query)
-    if not q:
-        return None
-
-    for known in (index.names.get(q), index.sounds.get(sound(q))):
-        found = _in_district(known.values() if known else (), in_district)
-        if found:
-            return found[0] if len(found) == 1 else None
-
-    areas = _in_district(index.areas, in_district)
-    if len(q) >= 3:
-        prefixed = [a for a in areas if any(k.startswith(q) for k in index.keys[a.id])]
-        if prefixed:
-            return prefixed[0] if len(prefixed) == 1 else None
-
-    if len(q) >= 5:
-        max_distance = 2 if len(q) >= 8 else 1
-        typos = [
-            (distance, a)
-            for a in areas
-            for k in index.keys[a.id]
-            if abs(len(q) - len(k)) <= max_distance
-            and (distance := _distance(q, k)) <= max_distance
-        ]
-        best = min((distance for distance, _ in typos), default=0)
-        closest = {a.id: a for distance, a in typos if distance == best}
-        if len(closest) == 1:
-            return closest.popitem()[1]
-    return None
+def _same_place(upazila: Upazila, thana: Thana) -> bool:
+    return upazila.id in (thana.id, thana.upazila_id)
 
 
 def upazilas(district: str | District | None = None) -> list[Upazila]:
@@ -179,7 +117,7 @@ def upazilas(district: str | District | None = None) -> list[Upazila]:
 
     Raises ``ValueError`` for an unknown district.
     """
-    return _in_district(_UPAZILAS, district_id(district))
+    return in_district(_UPAZILAS, district_id(district))
 
 
 def thanas(district: str | District | None = None) -> list[Thana]:
@@ -187,7 +125,7 @@ def thanas(district: str | District | None = None) -> list[Thana]:
 
     Raises ``ValueError`` for an unknown district.
     """
-    return _in_district(_THANAS, district_id(district))
+    return in_district(_THANAS, district_id(district))
 
 
 def find_upazila(query: object, *, district: str | District | None = None) -> Upazila | None:
@@ -196,12 +134,30 @@ def find_upazila(query: object, *, district: str | District | None = None) -> Up
     Returns ``None`` when several districts have one of that name. Add the district
     ("Kaliganj, Gazipur") or pass ``district``.
     """
-    return _find(query, district, _upazila_index())
+    keep = _within(district)
+
+    # "Tongi" is not Tongibari: Gazipur has the thanas Tongi East and Tongi West. So the start of
+    # a name counts only when no upazila or thana elsewhere starts the same way.
+    def rival(upazila: Upazila, q: str) -> bool:
+        index = _thana_index()
+        return any(
+            keep(t) and not _same_place(upazila, t) and index.starts_with(t, q) for t in _THANAS
+        )
+
+    return find(query, _upazila_index(), keep, rival)
 
 
 def find_thana(query: object, *, district: str | District | None = None) -> Thana | None:
     """Find a thana. Same rules as ``find_upazila``."""
-    return _find(query, district, _thana_index())
+    keep = _within(district)
+
+    def rival(thana: Thana, q: str) -> bool:
+        index = _upazila_index()
+        return any(
+            keep(u) and not _same_place(u, thana) and index.starts_with(u, q) for u in _UPAZILAS
+        )
+
+    return find(query, _thana_index(), keep, rival)
 
 
 def search_areas(
@@ -213,38 +169,28 @@ def search_areas(
     """
     if limit < 0:
         raise ValueError("limit must be 0 or more")
-    in_district = district_id(district)
+    keep = _within(district)
     if not isinstance(query, str):
         return []
-    q = key(query)
-    if not q:
-        return []
-    s = sound(q)
 
-    def score(area: _Area, index: _Index[_Area]) -> float:
-        keys = index.keys[area.id]
-        if area.id in index.names.get(q, ()):
-            return 3
-        if any(k.startswith(q) for k in keys):
-            return 2
-        if any(q in k for k in keys):
-            return 1
-        return 0.5 if len(s) >= 4 and any(k.startswith(s) for k in index.heard[area.id]) else 0
-
-    only_thanas = [t for t in _in_district(_THANAS, in_district) if t.id not in _upazila_index().keys]
+    own_name = {t.id for t in _THANAS} - {u.id for u in _UPAZILAS}
     results = [
-        AreaSearchResult("upazila", found, u)
-        for u in _in_district(_UPAZILAS, in_district)
-        if (found := score(u, _upazila_index()))
+        AreaSearchResult("upazila", score, u) for score, u in search(query, _upazila_index(), keep)
     ]
     results += [
-        AreaSearchResult("thana", found, t) for t in only_thanas if (found := score(t, _thana_index()))
+        AreaSearchResult("thana", score, t)
+        for score, t in search(query, _thana_index(), lambda t: t.id in own_name and keep(t))
     ]
     if not results:
         if upazila := find_upazila(query, district=district):
             results.append(AreaSearchResult("upazila", 0.5, upazila))
         thana = find_thana(query, district=district)
-        if thana and thana.id not in _upazila_index().keys:
+        if thana and thana.id in own_name:
             results.append(AreaSearchResult("thana", 0.5, thana))
-    results.sort(key=lambda r: (-r.score, r.type == "thana", _by_name(r.item), r.item.id))
+    # "Uttara, Dhaka": no area has this name, but two thanas of Dhaka start with it.
+    if not results and not district and (split := split_place(query)):
+        name, place = split
+        if found := find_district(place):
+            return search_areas(name, district=found, limit=limit)
+    results.sort(key=lambda r: -r.score)  # Stable: upazilas stay before thanas.
     return results[:limit]

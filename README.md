@@ -28,12 +28,22 @@ Small, tested, zero-dependency building blocks, plus an MCP server so AI assista
 | [`bangladesh-kit`](./packages/bangladesh-kit) | **All-in-one**: everything below (except the MCP server) from one install | 3 libs |
 | [`bd-taka`](./packages/bd-taka) | ৳ formatting with lakh/crore grouping, Bangla digits, parsing, **amount in words** (English & বাংলা), compact `12.5 Lakh` | 0 |
 | [`bd-phone`](./packages/bd-phone) | Normalize `+880` / `880` / `01…` numbers, validate, detect operator, E.164, pretty format, masking | 0 |
-| [`bangladesh-geo`](./packages/bangladesh-geo) | **Divisions, districts, upazilas, thanas and postcodes** in English & বাংলা, old and Banglish spellings, fuzzy lookup, search | 0 |
+| [`bangladesh-geo`](./packages/bangladesh-geo) | **Divisions, districts, upazilas, thanas, city corporations, municipalities, unions and postcodes** in English & বাংলা, old and Banglish spellings, fuzzy lookup, search | 0 |
 | [`bangladesh-mcp`](./packages/bangladesh-mcp) | **MCP server** exposing all of the above to Claude and other AI clients | MCP SDK |
 
 All five are on **npm and PyPI** under the same names. The [Python packages](./python) need Python 3.10+ (3.11+ for the MCP server) and give the same answers.
 
-Every JavaScript library ships **ESM + CommonJS + TypeScript types**, runs on Node 20+, Bun and Deno (and in the browser through any bundler), and has no runtime dependencies.
+For mobile apps:
+
+| | Package | Notes |
+| --- | --- | --- |
+| **React Native** | the npm packages above | Works with Hermes and with old and new versions of Metro |
+| **Flutter and Dart** | [`bangladesh_kit`](./dart) | One package with everything, pure Dart, all platforms |
+| **Kotlin and Android** | [`com.arcyntech:bangladesh-kit`](./kotlin) | One library with everything, Java 8 bytecode |
+
+They hold the same data, and tests compare their answers with the JavaScript ones.
+
+Every JavaScript library ships **ESM + CommonJS + TypeScript types**, runs on Node 20+, Bun and Deno (and in browsers and React Native through their bundlers), and has no runtime dependencies.
 
 ## Quick look
 
@@ -53,6 +63,8 @@ import { formatTaka, takaInWords, compact, parseTaka } from 'bd-taka';
 import { normalize, isValid, operator } from 'bd-phone';
 import { findDistrict, districts } from 'bangladesh-geo';
 import { findUpazila } from 'bangladesh-geo/areas';
+import { findCityCorporation } from 'bangladesh-geo/cities';
+import { findUnion } from 'bangladesh-geo/unions';
 import { findPostcode } from 'bangladesh-geo/postcodes';
 
 formatTaka(1234567.5);                  // "৳12,34,567.50"
@@ -72,6 +84,8 @@ operator('01812345678');                // "Robi"
 findDistrict('Comilla');                // { id: 'cumilla', name: 'Cumilla', bn: 'কুমিল্লা', divisionId: 'chattogram', … }
 districts('mymensingh').map(d => d.name); // ["Jamalpur", "Mymensingh", "Netrokona", "Sherpur"]
 findUpazila('Shavar').id;               // "dhaka-savar"
+findCityCorporation('DNCC').name;       // "Dhaka North"
+findUnion('Ashulia, Savar').id;         // "dhaka-savar-ashulia"
 findPostcode('Dhaka-১৩৪০').office;       // "Savar"
 ```
 
@@ -99,7 +113,7 @@ There was no maintained, tested, dependency-free toolkit for this. Older package
 ## Scope and data notes
 
 - **Operators** are detected by prefix (013/017 Grameenphone, 014/019 Banglalink, 015 Teletalk, 016/018 Robi). Since mobile number portability, a number can move to another operator — treat the result as the *original* operator.
-- **Upazilas, thanas and postcodes** come from the National Portal, Bangladesh Police, GeoNames and Bangla Wikipedia. The [`bangladesh-geo` README](./packages/bangladesh-geo#data) says what is checked and what is not. Unions are not included.
+- **Upazilas, thanas, cities, unions and postcodes** come from the National Portal, Bangladesh Police, GeoNames and Wikipedia. The [`bangladesh-geo` README](./packages/bangladesh-geo#data) says what is checked and what is not. Wards and neighbourhoods are not included.
 - **Bangla spellings** follow common modern usage (for example ঊনত্রিশ, ছয়, ষোলো). Some variants (উনত্রিশ, ষোল) are also correct; open an issue if your context needs a different standard.
 
 ## Contributing

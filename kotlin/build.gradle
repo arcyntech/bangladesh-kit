@@ -1,0 +1,73 @@
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.KotlinJvm
+import com.vanniktech.maven.publish.SourcesJar
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+
+plugins {
+    id 'org.jetbrains.kotlin.jvm' version '2.4.21'
+    id 'com.vanniktech.maven.publish' version '0.37.0'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'org.jetbrains.kotlin:kotlin-test'
+}
+
+// Older than the compiler, so that apps on an older Kotlin and Android can use the library.
+kotlin {
+    explicitApi()
+    coreLibrariesVersion = '2.1.21'
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_1_8
+        languageVersion = KotlinVersion.KOTLIN_2_1
+        apiVersion = KotlinVersion.KOTLIN_2_1
+        freeCompilerArgs.add('-Xjdk-release=1.8')
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+test {
+    useJUnitPlatform()
+    // The answers of the JavaScript packages are part of the test.
+    inputs.files(fileTree('../scripts') { include '*.mjs' }, fileTree('../packages') { include '*/*.cjs' })
+}
+
+mavenPublishing {
+    configure(new KotlinJvm(new JavadocJar.Empty(), new SourcesJar.Sources()))
+    publishToMavenCentral(true)
+    // Maven Central needs signatures. Without a key you can still publish to your own computer.
+    if (providers.gradleProperty('signingInMemoryKey').present) signAllPublications()
+    coordinates('com.arcyntech', 'bangladesh-kit', version.toString())
+    pom {
+        name = 'bangladesh-kit'
+        description = 'Taka formatting and words, Bangladeshi mobile numbers, and districts, upazilas, ' +
+            'thanas, cities, unions and postcodes in English and Bangla.'
+        url = 'https://github.com/arcyntech/bangladesh-kit'
+        licenses {
+            license {
+                name = 'MIT'
+                url = 'https://opensource.org/license/mit'
+            }
+        }
+        developers {
+            developer {
+                id = 'arcyntech'
+                name = 'Arcyn Tech'
+                url = 'https://arcyntech.com'
+            }
+        }
+        scm {
+            url = 'https://github.com/arcyntech/bangladesh-kit'
+            connection = 'scm:git:https://github.com/arcyntech/bangladesh-kit.git'
+            developerConnection = 'scm:git:ssh://git@github.com/arcyntech/bangladesh-kit.git'
+        }
+    }
+}

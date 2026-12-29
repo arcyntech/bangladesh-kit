@@ -52,3 +52,56 @@ jobs:
       - run: uv run pytest
       - run: uv run mypy
       - run: for dir in packages/*; do uv build "$dir"; done
+
+  dart:
+    name: Dart ${{ matrix.dart }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dart: ['3.0', stable]
+    defaults:
+      run:
+        working-directory: dart
+    steps:
+      - uses: actions/checkout@v7
+      # One test compares the Dart answers with the JavaScript ones.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        working-directory: .
+      - uses: dart-lang/setup-dart@v1.9.0
+        with:
+          sdk: ${{ matrix.dart }}
+      - run: dart pub get
+      - run: dart test
+      - name: Check style, comments and package contents
+        if: matrix.dart == 'stable'
+        run: |
+          dart format --output=none --set-exit-if-changed .
+          dart analyze --fatal-infos
+          dart pub publish --dry-run
+
+  kotlin:
+    name: Kotlin
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kotlin
+    steps:
+      - uses: actions/checkout@v7
+      # One test compares the Kotlin answers with the JavaScript ones.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        working-directory: .
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6.5.0
+      - run: ./gradlew build

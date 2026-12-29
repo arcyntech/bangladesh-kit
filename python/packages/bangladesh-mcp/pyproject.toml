@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "bangladesh-mcp"
 version = "0.6.1"
-description = "MCP server for Bangladesh: Taka formatting and amounts in words, mobile number checks, and lookup of districts, upazilas, thanas and postcodes, for Claude and any MCP client."
+description = "MCP server for Bangladesh: Taka formatting and amounts in words, mobile number checks, and lookup of districts, upazilas, thanas, cities, unions and postcodes, for Claude and any MCP client."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"

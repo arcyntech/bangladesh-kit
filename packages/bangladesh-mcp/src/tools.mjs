@@ -2,7 +2,16 @@ import { formatTaka, takaInWords, compact, parseTaka } from 'bd-taka';
 import { parse as parsePhone, format as formatPhone } from 'bd-phone';
 import { divisions, districts, findDistrict, findDivision, search } from 'bangladesh-geo';
 import { findThana, findUpazila, searchAreas, thanas, upazilas } from 'bangladesh-geo/areas';
+import {
+  cityCorporations,
+  findCityCorporation,
+  findMetro,
+  findMunicipality,
+  municipalities,
+  searchCities,
+} from 'bangladesh-geo/cities';
 import { findPostcode, searchPostcodes } from 'bangladesh-geo/postcodes';
+import { findUnion, searchUnions, unions } from 'bangladesh-geo/unions';
 
 /** Accept a number or a Taka string ("৳১২,৩৪৫", "Tk 1,000"). */
 function toAmount(value) {
@@ -129,44 +138,59 @@ export const tools = [
   {
     name: 'geo_lookup_area',
     description:
-      'Look up a Bangladeshi upazila or thana by English or Bangla name or a Banglish spelling (Shavar, Monohorgonj). The same name can exist in several districts; the best match is then null and matches lists them, so pass the district when it is known.',
+      'Look up a Bangladeshi upazila, thana, city corporation (DNCC), metropolitan area (DMP), municipality or union by English or Bangla name or a Banglish spelling (Shavar, Monohorgonj). Names repeat: a kind with several places of that name is null and matches lists them, so pass the district when it is known.',
     inputSchema: {
       type: 'object',
       properties: {
-        query: { type: 'string', description: 'Name to look up, e.g. "Savar", "Dhanmondi" or "Kaliganj, Gazipur".' },
+        query: { type: 'string', description: 'Name to look up, e.g. "Savar", "Dhanmondi", "DNCC" or "Kaliganj, Gazipur".' },
         district: { type: 'string', description: 'Optional district id or name (English or Bangla) to look in.' },
       },
       required: ['query'],
       additionalProperties: false,
     },
     handler: ({ query, district }) => {
-      const upazila = findUpazila(query, { district });
-      const thana = findThana(query, { district });
+      const one = {
+        upazila: findUpazila(query, { district }),
+        thana: findThana(query, { district }),
+        cityCorporation: findCityCorporation(query, { district }),
+        metro: findMetro(query, { district }),
+        municipality: findMunicipality(query, { district }),
+        union: findUnion(query, { district }),
+      };
+      const hits = [
+        ...searchAreas(query, { district, limit: 10 }),
+        ...searchCities(query, { district, limit: 10 }),
+        ...searchUnions(query, { district, limit: 10 }).map((item) => ({ type: 'union', item })),
+      ];
       return {
         query,
-        found: Boolean(upazila || thana),
-        upazila,
-        thana,
-        matches: searchAreas(query, { district, limit: 10 }).map(({ type, item }) => ({
+        found: Object.values(one).some(Boolean),
+        ...one,
+        matches: hits.map(({ type, item }) => ({
           type,
           id: item.id,
           name: item.name,
           bn: item.bn,
           districtId: item.districtId,
+          ...(type === 'union' ? { upazilaId: item.upazilaId } : {}),
         })),
       };
     },
   },
   {
     name: 'geo_list_areas',
-    description: 'List the upazilas and thanas of one Bangladeshi district with English and Bangla names.',
+    description:
+      'List the upazilas, thanas, city corporations and municipalities of one Bangladeshi district with English and Bangla names. With an upazila it also lists the unions of that upazila.',
     inputSchema: {
       type: 'object',
-      properties: { district: { type: 'string', description: 'District id or name (English or Bangla), e.g. "Cumilla".' } },
+      properties: {
+        district: { type: 'string', description: 'District id or name (English or Bangla), e.g. "Cumilla".' },
+        upazila: { type: 'string', description: 'Optional upazila of that district, to list its unions, e.g. "Laksam".' },
+      },
       required: ['district'],
       additionalProperties: false,
     },
-    handler: ({ district }) => {
+    handler: ({ district, upazila }) => {
       const found = findDistrict(district);
       if (!found) throw new Error(`Unknown district: ${JSON.stringify(district)}`);
       const { id, name, bn, divisionId } = found;
@@ -174,6 +198,9 @@ export const tools = [
         district: { id, name, bn, divisionId },
         upazilas: upazilas(id).map((u) => ({ id: u.id, name: u.name, bn: u.bn })),
         thanas: thanas(id).map((t) => ({ id: t.id, name: t.name, bn: t.bn, metro: t.metro })),
+        cityCorporations: cityCorporations(id).map((c) => ({ id: c.id, name: c.name, bn: c.bn, short: c.short })),
+        municipalities: municipalities(id).map((m) => ({ id: m.id, name: m.name, bn: m.bn })),
+        ...(upazila ? { unions: unions({ upazila, district: id }).map((u) => ({ id: u.id, name: u.name, bn: u.bn })) } : {}),
       };
     },
   },
